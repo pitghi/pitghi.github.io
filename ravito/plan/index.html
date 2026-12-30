@@ -11,8 +11,9 @@
        déclaré pour Ravito dans `.well-known/apple-app-site-association` et celui
        que construit l'app (src/share.ts du dépôt pitghi/ravito). Le renommer
        casse les liens déjà partagés.
-       Le plan est entièrement contenu dans la partie après le « # » de l'URL :
-       elle n'est jamais envoyée au serveur, rien n'est stocké nulle part. -->
+       Le plan est entièrement contenu dans l'URL (`?p=`, ou `#p=` pour les anciens
+       liens). Avec `?p=`, il est transmis à l'hébergeur (GitHub Pages) quand la
+       page s'ouvre dans un navigateur : la page de confidentialité le dit. -->
   <link rel="icon" href="/assets/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -45,7 +46,7 @@
         <div class="cta-row">
           <a class="btn btn--primary" id="open" href="#" hidden>Ouvrir dans Ravito</a>
         </div>
-        <p class="meta" id="hint" style="margin-top:1.25rem">Ravito est une application iPhone en test privé : demande à la personne qui t'a envoyé ce lien de t'inviter sur TestFlight, puis rouvre ce lien.</p>
+        <p class="meta" id="hint" style="margin-top:1.25rem">Pas encore l'app ? Ravito est gratuite sur iPhone : <a href="https://apps.apple.com/app/id6836711671">télécharge-la sur l'App Store</a>, puis rouvre ce lien.</p>
       </section>
 
       <section class="card plan" id="plan" hidden>
@@ -55,7 +56,7 @@
         <ul id="recurring"></ul>
       </section>
 
-      <p class="note" style="margin-top:1.5rem">Rien n'est stocké : tout le plan est contenu dans le lien lui-même.</p>
+      <p class="note" style="margin-top:1.5rem">Tout le plan est contenu dans le lien lui-même : Gabin n'en garde aucune copie. <a href="/ravito/confidentialite/">Confidentialité</a></p>
     </main>
 
     <footer class="bottom">
