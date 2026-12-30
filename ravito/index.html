@@ -3,70 +3,92 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Ravito — manger et boire au bon moment en rando | Gabin</title>
-  <meta name="description" content="Ravito rappelle quoi manger et boire pendant la randonnée, au bon moment, sur l'iPhone et l'Apple Watch.">
-  <link rel="icon" href="/assets/favicon.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/styles.css">
+  <title>Ravito, manger et boire au bon moment en rando | Gabin</title>
+  <meta name="description" content="Ravito rappelle quoi manger et boire pendant la randonnée, au bon moment, sur l’iPhone et l’Apple Watch, même sans réseau. Gratuite.">
+  <meta name="theme-color" content="#0C0B10">
+  <link rel="canonical" href="https://gabin-studio.fr/ravito/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Gabin">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:url" content="https://gabin-studio.fr/ravito/">
+  <meta property="og:title" content="Ravito, manger et boire au bon moment en rando | Gabin">
+  <meta property="og:description" content="Ravito rappelle quoi manger et boire pendant la randonnée, au bon moment, sur l’iPhone et l’Apple Watch, même sans réseau. Gratuite.">
+  <meta property="og:image" content="https://gabin-studio.fr/assets/partage.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/assets/gabin-icone.svg" type="image/svg+xml">
+  <link rel="icon" href="/assets/gabin-32.png" sizes="32x32">
+  <link rel="apple-touch-icon" href="/assets/gabin-180.png">
+  <link rel="preload" href="/assets/polices/newsreader.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/polices/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/site/ravito-rando.webp" as="image" type="image/webp" fetchpriority="high">
+  <link rel="stylesheet" href="/site.css">
+  <script>document.documentElement.classList.add('js')</script>
+  <script src="/site.js" defer onerror="document.documentElement.classList.remove('js')"></script>
 </head>
-<body>
-  <div class="wrap wrap--narrow">
-    <header class="top">
-      <a class="brand" href="/"><img src="/assets/gabin.svg" alt="" width="36" height="36">Gabin</a>
-      <nav class="top-links" aria-label="Navigation">
-        <a href="/ravito/">Ravito</a>
-        <a href="/ravito/confidentialite/">Confidentialité</a>
-      </nav>
-    </header>
+<body class="ravito">
+  <div class="salle">
+  <a class="passer" href="#contenu">Aller au contenu</a>
+  <header class="haut">
+    <a class="logo" href="/">Gabin</a>
+    <nav aria-label="Navigation principale">
+      <a href="/studio.html">Le studio</a>
+      <a href="/tarifs.html">Tarifs</a>
+      <a href="/applications.html" aria-current="true">Applications</a>
+      <a href="/contact.html">Contact</a>
+    </nav>
+    <a class="ouvre-menu" href="#plan" role="button">Menu</a>
+  </header>
+  <dialog class="menu" aria-label="Menu"><div class="menu-in">
+    <div class="haut"><a class="logo" href="/">Gabin</a><button class="ouvre-menu ferme" type="button">Fermer</button></div>
+    <nav aria-label="Menu">
+      <a href="/studio.html" style="--i:0">Le studio</a>
+      <a href="/tarifs.html" style="--i:1">Tarifs</a>
+      <a href="/applications.html" style="--i:2" aria-current="true">Applications</a>
+      <a href="/contact.html" style="--i:3">Contact</a>
+    </nav>
+    <div class="menu-bas"><a class="lien" href="mailto:contact@gabin-studio.fr">contact@gabin-studio.fr</a><a class="pill" href="/contact.html">Parler de votre projet</a></div>
+  </div></dialog>
 
-    <main>
-      <section class="hero hero--plain">
-        <p class="eyebrow">Application iPhone · gratuite</p>
-        <h1>Ravito</h1>
-        <p class="lead">Manger et boire au bon moment pendant la rando, sans y penser. Tu prépares ton plan avant de partir, Ravito te prévient pendant la marche — sur l'iPhone, l'Apple Watch et l'écran verrouillé.</p>
-      </section>
+  <main id="contenu">
+    <section class="scene">
+      <div class="lampe premier"><div class="tel"><div class="ecran"><img src="/assets/site/ravito-rando.webp" alt="Ravito, une rando en cours : quelques gorgées d’eau dans 7 min 41" width="800" height="1738" decoding="async"></div></div></div>
+      <div class="dit"><h1 class="t1 grand">Ravito</h1><p class="le">Manger et boire au bon moment pendant la rando, sans y penser.</p><a class="pill" href="https://apps.apple.com/app/id6836711671">Télécharger sur l’App Store</a><p class="sourd sous">Gratuite, sur iPhone. Les rappels arrivent aussi sur l’Apple Watch.</p></div>
+    </section>
 
-      <h2>Ce que fait Ravito</h2>
-      <ul>
-        <li><strong>Un plan par rando</strong> : prises ponctuelles (« 1:15 — barre de céréales ») et rappels réguliers (« eau toutes les 20 min »).</li>
-        <li><strong>Des rappels qui vibrent</strong> au bon moment, sur l'iPhone et l'Apple Watch, même sans réseau.</li>
-        <li><strong>La pause décale tout</strong> : tu t'arrêtes pique-niquer, les rappels suivants attendent.</li>
-        <li><strong>Le prochain ravito sur l'écran verrouillé</strong> (Live Activity), avec un bouton Pause.</li>
-        <li><strong>« À prévoir »</strong> : la liste de ce qu'il faut emporter, rappelée avant le départ.</li>
-        <li><strong>Partage</strong> d'un plan par lien ou QR code, sans compte.</li>
-      </ul>
+    <section class="bloc espace">
+      <div class="tete"><h2 class="t2">2&nbsp;h&nbsp;45 de&nbsp;marche.</h2><p class="le">Chaque lumière est un rappel. Les points bleus, c’est l’eau, toutes les 20&nbsp;minutes.</p></div>
+      <ol class="marche veille"><li class="bout">Départ</li><li class="eau" aria-hidden="true" style="--t:0.1212"></li><li class="eau" aria-hidden="true" style="--t:0.2424"></li><li class="eau" aria-hidden="true" style="--t:0.3636"></li><li class="eau" aria-hidden="true" style="--t:0.4848"></li><li class="eau" aria-hidden="true" style="--t:0.6061"></li><li class="eau" aria-hidden="true" style="--t:0.7273"></li><li class="eau" aria-hidden="true" style="--t:0.8485"></li><li class="eau" aria-hidden="true" style="--t:0.9697"></li>
+        <li class="prise" style="--t:0.2727;--y:96;--c:var(--rouge)"><i aria-hidden="true"></i><b>0:45</b><span>Pâte de fruits</span></li>
+        <li class="prise" style="--t:0.4545;--y:0;--c:var(--jaune)"><i aria-hidden="true"></i><b>1:15</b><span>Électrolytes</span></li>
+        <li class="prise" style="--t:0.5455;--y:168;--c:var(--orange)"><i aria-hidden="true"></i><b>1:30</b><span>Barre et salé</span></li>
+        <li class="prise" style="--t:0.8182;--y:40;--c:var(--rouge)"><i aria-hidden="true"></i><b>2:15</b><span>Pâte de fruits</span></li>
+        <li class="prise" style="--t:0.9091;--y:168;--c:var(--jaune)"><i aria-hidden="true"></i><b>2:30</b><span>Électrolytes</span></li><li class="bout">2:45, arrivée</li></ol>
+    </section>
 
-      <h2>Aide</h2>
-      <p><strong>Je ne reçois pas les rappels.</strong> Vérifie dans Réglages › Notifications › Ravito que les notifications sont autorisées. Sur l'Apple Watch, les notifications de l'iPhone s'affichent quand l'iPhone est verrouillé.</p>
-      <p><strong>Pourquoi Ravito demande la localisation ?</strong> Pendant une rando en cours uniquement, pour que l'iPhone laisse Ravito mettre à jour le bandeau de l'écran verrouillé. La position est demandée avec une précision de quelques kilomètres, n'est ni enregistrée ni envoyée nulle part, et le suivi s'arrête dès la fin de la rando. Sans la localisation, les rappels fonctionnent quand même.</p>
-      <p><strong>J'ai oublié de terminer ma rando.</strong> Après 3 heures de pause, Ravito la termine tout seul.</p>
-      <p><strong>Une question, un bug, une idée ?</strong> Écris à <a href="mailto:contact@gabin-studio.fr">contact@gabin-studio.fr</a>.</p>
+    <section class="bloc espace" aria-label="Pendant la rando"><ul class="trio">
+      <li><div class="lampe veille" style="--c:var(--orange)"><div class="tel"><div class="ecran"><img src="/assets/site/ravito-verrou.webp" alt="Ravito, le prochain rappel sur l’écran verrouillé" width="800" height="1738" loading="lazy" decoding="async"></div></div></div><h2 class="t3">Sans déverrouiller</h2><p class="le">Le prochain ravito s’affiche sur l’écran verrouillé, avec son compte à rebours et un bouton Pause.</p></li>
+      <li><div class="lampe veille" style="--c:var(--bleu)"><div class="tel"><div class="ecran"><img src="/assets/site/ravito-pause.webp" alt="Ravito, la rando en pause" width="800" height="1738" loading="lazy" decoding="async"></div></div></div><h2 class="t3">La pause décale tout</h2><p class="le">Tu t’arrêtes pique-niquer ? Les rappels suivants attendent que tu repartes.</p></li>
+      <li><div class="lampe veille" style="--c:var(--rouge)"><div class="tel"><div class="ecran"><img src="/assets/site/ravito-plan.webp" alt="Ravito, le plan de la rando Mafate J1" width="800" height="1738" loading="lazy" decoding="async"></div></div></div><h2 class="t3">Un plan par rando</h2><p class="le">Des prises à heure fixe, des rappels réguliers, et la liste de ce qu’il faut emporter.</p></li>
+    </ul></section>
 
-      <p class="meta" style="margin-top:2rem">Ravito est conçue par Gabin — Paul Renauldon, entrepreneur individuel, à La Réunion. <a href="/ravito/confidentialite/">Politique de confidentialité</a>.</p>
-    </main>
+    <section class="bloc espace"><div class="paires"><div><h2 class="t3">Même sans réseau</h2><p class="le">Les rappels sont programmés sur l’iPhone. Il vibre au bon moment, et la montre aussi.</p></div><div><h2 class="t3">À plusieurs</h2><p class="le">Un plan se partage par lien ou par QR code. Personne n’a besoin de compte.</p></div></div></section>
 
-    <footer class="bottom">
-      <nav class="site-map" aria-label="Plan du site">
-        <div>
-          <p class="site-map-head">Studio</p>
-          <ul>
-          <li><a href="/">Le studio</a></li>
-          <li><a href="mailto:contact@gabin-studio.fr">Contact</a></li>
-          <li><a href="/mentions-legales.html">Mentions légales</a></li>
-          </ul>
-        </div>
-        <div>
-          <p class="site-map-head">Ravito</p>
-          <ul>
-          <li><a href="/ravito/">L'application</a></li>
-          <li><a href="/ravito/confidentialite/">Confidentialité</a></li>
-          </ul>
-        </div>
-      </nav>
-      <div>© 2026 Gabin — Paul Renauldon, entrepreneur individuel.</div>
-    </footer>
+    <section class="bloc espace aide" id="aide">
+      <div style="margin-bottom:40px"><h2 class="t2">Aide</h2><p class="le" style="margin:26px 0 8px">Une question, un bug, une idée ?</p><a class="lien" href="mailto:contact@gabin-studio.fr">contact@gabin-studio.fr</a></div>
+      <div class="paires">
+        <div><h3 class="t3">Je ne reçois pas les rappels.</h3><p>Vérifie dans Réglages, Notifications, Ravito que les notifications sont autorisées. Sur l’Apple Watch, elles s’affichent quand l’iPhone est verrouillé.</p></div>
+        <div><h3 class="t3">Pourquoi Ravito demande la localisation ?</h3><p>Pendant une rando en cours uniquement, pour mettre à jour l’écran verrouillé. La position est approximative, à quelques kilomètres près, et n’est ni enregistrée ni envoyée. Sans elle, les rappels fonctionnent quand même.</p></div>
+        <div><h3 class="t3">J’ai oublié de terminer ma rando.</h3><p>Après 3 heures de pause, Ravito la termine toute seule.</p></div>
+      </div>
+    </section>
+  </main>
+  <footer class="pied" id="plan">
+    <p class="sourd">© 2026 Gabin<br>Paul Renauldon, entrepreneur individuel, Paris</p>
+    <nav aria-label="Studio"><p class="sourd">Studio</p><a href="/studio.html">Le studio</a><a href="/tarifs.html">Tarifs</a><a href="/contact.html">Contact</a><a href="/mentions-legales.html">Mentions légales</a></nav>
+    <nav aria-label="Ravito"><p class="sourd">Ravito</p><a href="/ravito/">L’application</a><a href="/ravito/confidentialite/">Confidentialité</a></nav>
+  </footer>
   </div>
 </body>
 </html>

@@ -4,71 +4,60 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Ouvrir dans Maurice</title>
-  <meta name="description" content="Ouvrez ce carnet de voyage ou ce roadtrip dans l'application Maurice.">
-  <!-- Page de rebond d'un lien privé : elle n'a rien à faire dans un moteur de recherche. -->
+  <meta name="description" content="Ouvrez ce carnet de voyage ou ce roadtrip dans l’application Maurice.">
+  <meta name="theme-color" content="#0C0B10">
+  <!-- Page d'un lien privé : rien à faire dans un moteur de recherche. -->
   <meta name="robots" content="noindex, nofollow">
   <!-- ⚠️ CETTE PAGE DOIT RESTER SERVIE À `/ouvrir` (d'où le dossier, et non un
        `ouvrir.html`) : c'est le chemin déclaré dans
        `.well-known/apple-app-site-association`, celui que l'app route, et celui
        que construisent l'app et l'Edge Function `join`. Le renommer casse les
        Universal Links ET les liens déjà partagés. -->
-  <link rel="icon" href="/assets/favicon.png">
-  <link rel="apple-touch-icon" href="/assets/icon.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/styles.css">
+  <link rel="icon" href="/assets/gabin-icone.svg" type="image/svg+xml">
+  <link rel="icon" href="/assets/gabin-32.png" sizes="32x32">
+  <link rel="apple-touch-icon" href="/assets/gabin-180.png">
+  <link rel="preload" href="/assets/polices/newsreader.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/polices/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/site.css">
+  <script>document.documentElement.classList.add('js')</script>
+  <script src="/site.js" defer onerror="document.documentElement.classList.remove('js')"></script>
 </head>
 <body>
-  <div class="wrap wrap--narrow">
-    <header class="top">
-      <a class="brand" href="/"><img src="/assets/gabin.svg" alt="" width="36" height="36">Gabin</a>
-      <nav class="top-links" aria-label="Navigation">
-        <a href="/maurice.html">L'application</a>
-        <a href="/confidentialite.html">Confidentialité</a>
-      </nav>
-    </header>
+  <div class="salle">
+  <a class="passer" href="#contenu">Aller au contenu</a>
+  <header class="haut">
+    <a class="logo" href="/">Gabin</a>
+    <nav aria-label="Navigation principale">
+      <a href="/studio.html">Le studio</a>
+      <a href="/tarifs.html">Tarifs</a>
+      <a href="/applications.html">Applications</a>
+      <a href="/contact.html">Contact</a>
+    </nav>
+    <a class="ouvre-menu" href="#plan" role="button">Menu</a>
+  </header>
+  <dialog class="menu" aria-label="Menu"><div class="menu-in">
+    <div class="haut"><a class="logo" href="/">Gabin</a><button class="ouvre-menu ferme" type="button">Fermer</button></div>
+    <nav aria-label="Menu">
+      <a href="/studio.html" style="--i:0">Le studio</a>
+      <a href="/tarifs.html" style="--i:1">Tarifs</a>
+      <a href="/applications.html" style="--i:2">Applications</a>
+      <a href="/contact.html" style="--i:3">Contact</a>
+    </nav>
+    <div class="menu-bas"><a class="lien" href="mailto:contact@gabin-studio.fr">contact@gabin-studio.fr</a><a class="pill" href="/contact.html">Parler de votre projet</a></div>
+  </div></dialog>
 
-    <main>
-      <section class="hero hero--plain">
-        <p class="eyebrow" id="eyebrow">Invitation</p>
-        <h1 id="title">Ouvrir dans Maurice</h1>
-        <p class="lead" id="lead">Maurice est une application iPhone : le contenu partagé s'ouvre dans l'app.</p>
-
-        <div class="cta-row">
-          <a class="btn btn--primary" id="open" href="#" hidden>Ouvrir dans Maurice</a>
-          <a class="btn btn--ghost" id="store" href="https://apps.apple.com/app/id6791181940">Télécharger sur l'App Store</a>
-        </div>
-
-        <p class="meta" id="hint" style="margin-top:1.25rem">Vous n'avez pas encore Maurice ? Installez l'app, puis revenez sur ce lien : il vous emmènera au bon endroit.</p>
-      </section>
-
-      <p class="note">La version Android arrive sur Google Play. En attendant, ce lien ne s'ouvre que sur iPhone.</p>
-    </main>
-
-    <footer class="bottom">
-      <nav class="site-map" aria-label="Plan du site">
-        <div>
-          <p class="site-map-head">Studio</p>
-          <ul>
-          <li><a href="/">Le studio</a></li>
-          <li><a href="/#tarifs">Tarifs</a></li>
-          <li><a href="mailto:contact@gabin-studio.fr">Contact</a></li>
-          <li><a href="/mentions-legales.html">Mentions légales</a></li>
-          </ul>
-        </div>
-        <div>
-          <p class="site-map-head">Maurice</p>
-          <ul>
-          <li><a href="/maurice.html">L'application</a></li>
-          <li><a href="/confidentialite.html">Confidentialité</a></li>
-          <li><a href="/supprimer-compte.html">Supprimer mon compte</a></li>
-          </ul>
-        </div>
-      </nav>
-    </footer>
+  <main id="contenu">
+    <section class="rebond">
+      <div class="icone"><img src="/assets/icon.png" alt="Icône de Maurice" width="320" height="320"></div>
+      <div class="dit"><h1 class="t1" id="title">Ouvrir dans&nbsp;Maurice.</h1><p class="le" id="lead">Maurice est une application iPhone : le contenu partagé s’ouvre dans l’app.</p><div class="gestes"><a class="pill" id="open" href="#" hidden>Ouvrir dans Maurice</a><a class="lien" id="store" href="https://apps.apple.com/app/id6791181940">Télécharger sur l’App Store</a></div><p class="sourd" id="hint">Pas encore l’app ? Installez-la, puis revenez sur ce lien. La version Android arrive sur Google Play.</p></div>
+    </section>
+  </main>
+  <footer class="pied" id="plan">
+    <p class="sourd">© 2026 Gabin<br>Paul Renauldon, entrepreneur individuel, Paris</p>
+    <nav aria-label="Studio"><p class="sourd">Studio</p><a href="/studio.html">Le studio</a><a href="/tarifs.html">Tarifs</a><a href="/contact.html">Contact</a><a href="/mentions-legales.html">Mentions légales</a></nav>
+    <nav aria-label="Maurice"><p class="sourd">Maurice</p><a href="/maurice.html">L’application</a><a href="/confidentialite.html">Confidentialité</a><a href="/supprimer-compte.html">Supprimer mon compte</a></nav>
+  </footer>
   </div>
-
   <script>
   /*
    * Rebond d'un lien de partage vers l'application.
@@ -112,13 +101,11 @@
 
     var elTitle = document.getElementById('title');
     var elLead = document.getElementById('lead');
-    var elEyebrow = document.getElementById('eyebrow');
     var elOpen = document.getElementById('open');
     var elHint = document.getElementById('hint');
 
     if (!kind) {
-      elEyebrow.textContent = 'Lien invalide';
-      elTitle.textContent = 'Ce lien ne mène nulle part';
+      elTitle.textContent = 'Ce lien ne mène nulle\u00a0part.';
       elLead.textContent = "Le lien est incomplet ou a été coupé par la messagerie. Demandez à la personne qui vous l'a envoyé de le repartager.";
       elHint.hidden = true;
       return;
@@ -127,13 +114,11 @@
     var deepLink = SCHEME + '://' + (kind === 'journal' ? 'journal' : 'join') + '/' + code;
 
     if (kind === 'journal') {
-      elEyebrow.textContent = 'Carnet de voyage';
-      elTitle.textContent = 'Suivez ce carnet de voyage';
-      elLead.textContent = "Photos et récit du voyage, étape par étape, dans l'application Maurice.";
+      elTitle.textContent = 'Suivez ce carnet de\u00a0voyage.';
+      elLead.textContent = "Photos et récit du voyage, étape par étape, dans l’application Maurice, sur iPhone.";
     } else {
-      elEyebrow.textContent = 'Roadtrip';
-      elTitle.textContent = 'Rejoignez ce roadtrip';
-      elLead.textContent = "Le programme, les étapes et les logements du voyage, dans l'application Maurice.";
+      elTitle.textContent = 'On vous attend dans\u00a0Maurice.';
+      elLead.textContent = "Quelqu’un a partagé un roadtrip avec vous. Le programme, les étapes et les logements s’ouvrent dans l’application, sur iPhone.";
     }
 
     elOpen.href = deepLink;

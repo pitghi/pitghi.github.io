@@ -3,407 +3,92 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Gabin — studio d'applications mobiles iOS et Android</title>
-  <meta name="description" content="Gabin est un studio parisien qui conçoit, développe et publie des applications mobiles iOS et Android — les vôtres comme les siennes. Cadrage, design, développement, mise en ligne sur les stores.">
-  <!-- Vérification Google Search Console : coller ici la balise <meta name="google-site-verification" content="…"> fournie par Google. -->
-  <link rel="icon" href="assets/favicon.png">
-  <link rel="apple-touch-icon" href="assets/icon.png">
-  <meta property="og:title" content="Gabin — studio d'applications mobiles">
-  <meta property="og:description" content="On conçoit, développe et publie votre application iOS et Android. Un seul interlocuteur : celui qui écrit l'app.">
-  <meta property="og:image" content="assets/icon.png">
+  <title>Gabin, studio d’applications iPhone et Android</title>
+  <meta name="description" content="Gabin conçoit, développe et publie des applications iPhone et Android, à Paris. Les siennes, et la vôtre. Une journée de travail coûte 750 €.">
+  <meta name="theme-color" content="#0C0B10">
+  <link rel="canonical" href="https://gabin-studio.fr/">
   <meta property="og:type" content="website">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500;600;700&family=Noto+Sans:wght@400;600&family=Caveat:wght@500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
-  <script>document.documentElement.classList.add("js");if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("intro")</script>
+  <meta property="og:site_name" content="Gabin">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:url" content="https://gabin-studio.fr/">
+  <meta property="og:title" content="Gabin, studio d’applications iPhone et Android">
+  <meta property="og:description" content="Gabin conçoit, développe et publie des applications iPhone et Android, à Paris. Les siennes, et la vôtre. Une journée de travail coûte 750 €.">
+  <meta property="og:image" content="https://gabin-studio.fr/assets/partage.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- Vérification Google Search Console : coller ici la balise <meta name="google-site-verification" content="…"> fournie par Google. -->
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfessionalService","name":"Gabin","url":"https://gabin-studio.fr/","logo":"https://gabin-studio.fr/assets/gabin-180.png","image":"https://gabin-studio.fr/assets/partage.jpg","description":"Studio parisien qui conçoit, développe et publie des applications iPhone et Android.","email":"contact@gabin-studio.fr","founder":{"@type":"Person","name":"Paul Renauldon"},"address":{"@type":"PostalAddress","addressLocality":"Paris","addressCountry":"FR"},"areaServed":"FR"}</script>
+  <link rel="icon" href="/assets/gabin-icone.svg" type="image/svg+xml">
+  <link rel="icon" href="/assets/gabin-32.png" sizes="32x32">
+  <link rel="apple-touch-icon" href="/assets/gabin-180.png">
+  <link rel="preload" href="/assets/polices/newsreader.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/polices/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/site/maurice-etapes.webp" as="image" type="image/webp" fetchpriority="high">
+  <link rel="stylesheet" href="/site.css">
+  <script>document.documentElement.classList.add('js')</script>
+  <script src="/site.js" defer onerror="document.documentElement.classList.remove('js')"></script>
 </head>
-<body>
-  <div class="wrap">
-    <header class="top">
-      <a class="brand" href="./"><img src="assets/gabin.svg" alt="" width="36" height="36">Gabin</a>
-      <nav class="top-links" aria-label="Navigation">
-        <a href="#studio">Le studio</a>
-        <a href="#tarifs">Tarifs</a>
-        <a href="#applications">Applications</a>
-        <a href="#contact">Contact</a>
-      </nav>
-    </header>
+<body class="accueil">
+  <div class="salle">
+  <a class="passer" href="#contenu">Aller au contenu</a>
+  <header class="haut">
+    <a class="logo" href="/">Gabin</a>
+    <nav aria-label="Navigation principale">
+      <a href="/studio.html">Le studio</a>
+      <a href="/tarifs.html">Tarifs</a>
+      <a href="/applications.html">Applications</a>
+      <a href="/contact.html">Contact</a>
+    </nav>
+    <a class="ouvre-menu" href="#plan" role="button">Menu</a>
+  </header>
+  <dialog class="menu" aria-label="Menu"><div class="menu-in">
+    <div class="haut"><a class="logo" href="/">Gabin</a><button class="ouvre-menu ferme" type="button">Fermer</button></div>
+    <nav aria-label="Menu">
+      <a href="/studio.html" style="--i:0">Le studio</a>
+      <a href="/tarifs.html" style="--i:1">Tarifs</a>
+      <a href="/applications.html" style="--i:2">Applications</a>
+      <a href="/contact.html" style="--i:3">Contact</a>
+    </nav>
+    <div class="menu-bas"><a class="lien" href="mailto:contact@gabin-studio.fr">contact@gabin-studio.fr</a><a class="pill" href="/contact.html">Parler de votre projet</a></div>
+  </div></dialog>
 
-    <main>
-      <section class="hero poster hero--phone" data-hero>
-        <div class="mesh" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-        <div class="hero-grid2">
-          <div class="hero-head">
-            <p class="eyebrow">Studio d'applications mobiles · Paris</p>
-            <h1 class="hero-title">
-              <span class="t-block">Votre app</span>
-              <span class="t-serif t-mark">du croquis<svg class="mark" viewBox="0 0 420 30" aria-hidden="true" data-mark="pencil"><path d="M5 17 C87 14, 170 14, 414 13 M6 18 C118 18, 230 17, 414 14" pathLength="1" stroke-width="3.4" stroke="#fff"/></svg></span>
-              <span class="t-block">aux stores</span>
-              <span class="t-serif t-mark">sans détour<svg class="mark mark--mint" viewBox="0 0 420 30" aria-hidden="true" data-mark="mint"><path pathLength="1" d="M6 21 C 120 9, 270 7, 414 15"/></svg></span>
-            </h1>
-          </div>
-          <div class="hero-phone" data-hero-phone aria-hidden="true">
-        <div class="device-scene" data-scene>
-          <div class="device-glow"></div>
-          <div class="device" data-device>
-            <div class="device-body">
-              <div class="device-edge" style="--z:-1"></div><div class="device-edge" style="--z:-2"></div><div class="device-edge" style="--z:-3"></div><div class="device-edge" style="--z:-4"></div><div class="device-edge" style="--z:-5"></div><div class="device-edge" style="--z:-6"></div><div class="device-edge" style="--z:-7"></div><div class="device-edge" style="--z:-8"></div><div class="device-edge" style="--z:-9"></div><div class="device-edge" style="--z:-10"></div>
-              <div class="device-back"><span>m</span></div>
-              <div class="device-buttons"><i></i><i></i><i></i></div>
-              <div class="device-front">
-                <div class="device-bezel"></div>
-                <div class="device-screen" data-screen>
-                  <div class="screen-live" data-live>
-                    <img class="screen-base" src="assets/ecrans/base.jpg" alt="" width="480" height="1043">
-                    <div class="tabbar" data-tabbar>
-                      <div class="tabbar-track" data-track>
-                        <span class="tab-pill" data-pill></span>
-                        <span class="tab is-active">Étapes (17)</span><span class="tab">Carte</span><span class="tab">Carnet</span><span class="tab">Listes</span><span class="tab">Notes</span><span class="tab">Dépenses</span><span class="tab">Lexique</span><span class="tab">Infos</span>
-                      </div>
-                    </div>
-                    <div class="tab-panels">
-                      <img class="tab-panel is-active" data-tab="0" src="assets/ecrans/onglet-etapes.jpg" alt="" width="480" height="628">
-                      <img class="tab-panel" data-tab="1" src="assets/ecrans/onglet-carte.jpg" alt="" width="480" height="628">
-                      <img class="tab-panel" data-tab="5" src="assets/ecrans/onglet-depenses.jpg" alt="" width="480" height="628">
-                      <img class="tab-panel" data-tab="6" src="assets/ecrans/onglet-lexique.jpg" alt="" width="480" height="628">
-                    </div>
-                    <div class="sheet-dim" data-dim></div>
-                    <img class="sheet-top" data-sheet-top="participants" src="assets/ecrans/feuille-participants-haut.jpg" alt="" width="480" height="74">
-                    <img class="sheet" data-sheet="resas" src="assets/ecrans/feuille-resas.jpg" alt="" width="480" height="695" loading="lazy">
-                    <img class="sheet" data-sheet="participants" src="assets/ecrans/feuille-participants.jpg" alt="" width="480" height="969" loading="lazy">
-                    <div class="device-tap"></div>
-                  </div>
-                  <div class="screen-island" data-island></div>
-                  <div class="screen-light" data-light></div>
-                </div>
-                <div class="device-glare"></div>
-              </div>
-            </div>
-            <div class="device-notif" data-notif><img src="assets/icon.png" alt="" width="40" height="40"><p><span class="n-top"><b>App Store</b><span>maintenant</span></span><b class="n-title">Maurice est disponible</b><span class="n-sub">Version 1.0 · iPhone</span></p></div>
-            <div class="chip chip--a"><b>Paris → Pollein</b><small>674 km · 7 h 48</small></div>
-            <div class="chip chip--b"><span class="chip-check">€</span><b>On te doit 25 €</b><small>Jérôme → Paul</small></div>
-            <div class="chip chip--c"><span class="chip-avatars"><i>P</i><i>J</i></span><b>17 étapes · 5 133 km</b></div>
-            <div class="chip chip--d"><span class="chip-ico"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M3.4 12.6l1.1-1.1M11.5 4.5l1.1-1.1"/></svg></span><b>Paris · 24°</b><small>Ensoleillé · UV 6</small></div>
-            <div class="chip chip--e"><span class="chip-check">✓</span><b>Checklist</b><small>3 / 8 cochés</small></div>
-            <div class="chip chip--f"><b>Γεια σου</b><small>yá sou · salut</small></div>
-          </div>
-          <div class="device-shadow"></div>
-        </div>
-          </div>
-          <div class="hero-text">
-            <p class="lead">Gabin conçoit, développe et publie des applications mobiles pour iPhone et Android. Les siennes — comme Maurice — et celles des gens qui viennent avec un projet.</p>
-            <div class="cta-row">
-              <a class="btn btn--primary" href="#contact">Parler de votre projet <span aria-hidden="true">→</span></a>
-              <a class="btn btn--ghost" href="#applications">Voir nos applications</a>
-            </div>
-          </div>
-        </div>
-        <ul class="poster-facts">
-          <li>Un seul interlocuteur</li>
-          <li>Prix ferme après cadrage</li>
-          <li>Code source livré</li>
-          <li>Hébergement en Europe</li>
-        </ul>
-        <a class="scroll-cue" href="#methode">Comment on fait<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v13M4.5 10.5 10 16l5.5-5.5"/></svg></a>
-      </section>
+  <main id="contenu">
+    <section class="scene">
+      <div class="lampe premier flotte penche"><div class="tel"><div class="ecran"><div class="couche vit"><img class="couche" src="/assets/site/maurice-etapes.webp" alt="L’application Maurice : les étapes d’un voyage en Grèce" width="720" height="1565" decoding="async" fetchpriority="high"><div class="onglets" aria-hidden="true"><div class="rail"><span class="pastille"></span><span class="onglet ici">Étapes (17)</span><span class="onglet">Carte</span><span class="onglet">Carnet</span><span class="onglet">Listes</span><span class="onglet">Notes</span><span class="onglet">Dépenses</span><span class="onglet">Lexique</span><span class="onglet">Infos</span></div></div><div class="volets"><img class="volet ici" src="/assets/site/onglet-etapes.webp" alt="" width="720" height="941" decoding="async" data-volet="0"><img class="volet" src="/assets/site/onglet-carte.webp" alt="" width="720" height="941" decoding="async" data-volet="1"><img class="volet" src="/assets/site/onglet-depenses.webp" alt="" width="720" height="941" decoding="async" data-volet="5"><img class="volet" src="/assets/site/onglet-lexique.webp" alt="" width="720" height="941" decoding="async" data-volet="6"></div><div class="voile"></div><img class="dessus" src="/assets/site/feuille-participants-haut.webp" alt="" width="480" height="74" decoding="async" data-dessus="participants"><img class="feuille" src="/assets/site/feuille-resas.webp" alt="" width="480" height="695" decoding="async" data-feuille="resas"><img class="feuille" src="/assets/site/feuille-participants.webp" alt="" width="480" height="969" decoding="async" data-feuille="participants"><div class="doigt"></div></div></div></div></div>
+      <div class="dit"><h1 class="t1">Des écrans qu’on a envie de&nbsp;rallumer.</h1><p class="le">Gabin conçoit, développe et publie des applications iPhone et Android. Les siennes, et la vôtre.</p><a class="pill" href="/contact.html">Parler de votre projet</a></div>
+    </section>
 
-      <section class="story" id="methode" data-story>
-        <div class="story-pin" data-pin>
-          <div class="story-card">
-            <div class="mesh" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-            <div class="story-head">
-              <h2 class="story-kicker">Comment ça se passe</h2>
-              <ol class="story-caps">
-              <li class="story-cap is-active" data-cap="0">
-                <h3><span class="story-num">01</span> Cadrage</h3>
-                <p>On pose tout sur la table, puis on trie : ce qui entre dans la première version, ce qui attendra.</p>
-                <p class="story-meta">Premier échange gratuit · périmètre écrit · prix ferme</p>
-              </li>
-              <li class="story-cap" data-cap="1">
-                <h3><span class="story-num">02</span> Design</h3>
-                <p>Plusieurs pistes visuelles pour le même écran. Vous choisissez, on affine.</p>
-                <p class="story-meta">Les conventions d'iPhone et d'Android respectées</p>
-              </li>
-              <li class="story-cap" data-cap="2">
-                <h3><span class="story-num">03</span> Développement</h3>
-                <p>Le code donne vie à la maquette retenue, écran par écran.</p>
-                <p class="story-meta">Une seule base de code pour iPhone et Android · une version à tester à chaque jalon</p>
-              </li>
-              <li class="story-cap" data-cap="3">
-                <h3><span class="story-num">04</span> Mise en ligne</h3>
-                <p>Votre app arrive sur l'App Store et Google Play, sous vos propres comptes.</p>
-                <p class="story-meta">Code source livré · un suivi si vous le souhaitez</p>
-                <a class="btn btn--primary story-cta" href="#contact">Parler de votre projet <span aria-hidden="true">→</span></a>
-              </li>
-              </ol>
-            </div>
-            <div class="story-body">
-              <div class="stage-box">
-              <div class="stage" data-stage aria-hidden="true">
-                <svg class="stage-ink" data-ink><path class="ink-arrow" data-arrow="0" pathLength="1"/><path class="ink-arrow" data-arrow="1" pathLength="1"/><path class="ink-frame" data-frame pathLength="1"/></svg>
-                <div class="stamp" data-stamp><span>Version 1</span></div>
-                <p class="board-label" data-blabel="qui">Pour qui ?</p>
-                <p class="board-label" data-blabel="comment">Comment ?</p>
-                <p class="board-label" data-blabel="modele">Modèle éco.</p>
-                <p class="board-label" data-blabel="idees">Les idées</p>
-                <p class="board-label" data-blabel="mvp">Dans la première version</p>
-                <p class="board-label board-label--muted" data-blabel="tard">Plus tard</p>
-                <div class="postit postit--ctx" data-pi="qui"><span>Les groupes qui partent en roadtrip</span></div>
-                <div class="postit postit--ctx" data-pi="comment"><span>iPhone d’abord, on rejoint par un lien</span></div>
-                <div class="postit postit--ctx" data-pi="modele"><span>Freemium, zéro pub</span></div>
-                <div class="postit" data-pi="etapes"><span>Étapes &amp; itinéraire</span><i class="pi-check" data-picheck="etapes"><svg viewBox="0 0 16 16" aria-hidden="true"><path pathLength="1" d="M3.4 8.6 6.5 11.5 12.6 4.8"/></svg></i></div>
-                <div class="postit" data-pi="carte"><span>Carte du voyage</span><i class="pi-check" data-picheck="carte"><svg viewBox="0 0 16 16" aria-hidden="true"><path pathLength="1" d="M3.4 8.6 6.5 11.5 12.6 4.8"/></svg></i></div>
-                <div class="postit" data-pi="depenses"><span>Dépenses partagées</span><i class="pi-check" data-picheck="depenses"><svg viewBox="0 0 16 16" aria-hidden="true"><path pathLength="1" d="M3.4 8.6 6.5 11.5 12.6 4.8"/></svg></i></div>
-                <div class="postit" data-pi="checklist"><span>Checklist</span><i class="pi-check" data-picheck="checklist"><svg viewBox="0 0 16 16" aria-hidden="true"><path pathLength="1" d="M3.4 8.6 6.5 11.5 12.6 4.8"/></svg></i></div>
-                <div class="postit" data-pi="chat"><span>Chat de groupe</span></div>
-                <div class="postit" data-pi="hotels"><span>Résa d’hôtels</span></div>
-                <div class="piste" data-piste="0"><svg viewBox="0 0 920 2000" aria-hidden="true">
-    <rect width="920" height="2000" fill="#0E0C24"/>
-    <rect x="56" y="156" width="88" height="88" rx="44" fill="#241F52"/><rect x="170" y="186" width="230" height="30" rx="15" fill="#2C2763"/><rect x="500" y="157" width="365" height="86" rx="43" fill="#241F52"/>
-    <text x="55" y="384" font-size="104" fill="#F4F2FF" font-family="Anton, Impact, sans-serif" font-weight="400">GRÈCE 2026</text>
-    <rect x="55" y="415" width="210" height="30" rx="15" fill="#2C2763"/><rect x="55" y="465" width="380" height="30" rx="15" fill="#2C2763"/><rect x="55" y="515" width="270" height="30" rx="15" fill="#2C2763"/><rect x="55" y="565" width="290" height="30" rx="15" fill="#2C2763"/><rect x="55" y="615" width="470" height="30" rx="15" fill="#2C2763"/>
-    <rect x="58" y="686" width="804" height="111" rx="32" fill="#241F52"/><rect x="68" y="697" width="204" height="89" rx="26" fill="#88F9C0"/><text x="170" y="755" font-size="40" fill="#01010D" font-family="'Inter Tight', system-ui, sans-serif" font-weight="700" text-anchor="middle">Étapes</text><text x="380" y="755" font-size="38" fill="#A5A0C8" font-family="'Inter Tight', system-ui, sans-serif" font-weight="500" text-anchor="middle">Carte</text><text x="590" y="755" font-size="38" fill="#A5A0C8" font-family="'Inter Tight', system-ui, sans-serif" font-weight="500" text-anchor="middle">Dépenses</text>
-    <rect x="55" y="833" width="810" height="585" rx="48" fill="#1A1640"/><rect x="90" y="890" width="64" height="64" rx="32" fill="#88F9C0"/><text x="186" y="936" font-size="56" fill="#F4F2FF" font-family="'Inter Tight', system-ui, sans-serif" font-weight="700">Paris → Pollein</text><rect x="186" y="962" width="160" height="22" rx="11" fill="#2C2763"/>
-    <rect x="92" y="1003" width="170" height="60" rx="30" fill="#241F52"/><rect x="282" y="1003" width="196" height="60" rx="30" fill="#241F52"/><rect x="498" y="1003" width="178" height="60" rx="30" fill="#241F52"/>
-    <rect x="92" y="1140" width="736" height="108" rx="28" fill="#88F9C0"/><text x="460" y="1208" font-size="38" fill="#01010D" font-family="'Inter Tight', system-ui, sans-serif" font-weight="700" text-anchor="middle">Démarrer l’itinéraire</text>
-    <rect x="92" y="1281" width="150" height="24" rx="12" fill="#2C2763"/><rect x="92" y="1340" width="600" height="32" rx="16" fill="#2C2763"/>
-    <rect x="55" y="1446" width="810" height="600" rx="48" fill="#1A1640"/><rect x="90" y="1503" width="64" height="64" rx="32" fill="#88F9C0"/><text x="186" y="1549" font-size="56" fill="#F4F2FF" font-family="'Inter Tight', system-ui, sans-serif" font-weight="700">Pollein → Ancone</text>
-    <rect x="92" y="1616" width="170" height="60" rx="30" fill="#241F52"/><rect x="282" y="1616" width="196" height="60" rx="30" fill="#241F52"/><rect x="498" y="1616" width="178" height="60" rx="30" fill="#241F52"/>
-    <rect x="388" y="1842" width="350" height="100" rx="50" fill="#241F52"/><rect x="757" y="1837" width="106" height="106" rx="53" fill="#88F9C0"/><text x="810" y="1913" font-size="76" fill="#01010D" font-family="'Inter Tight', system-ui, sans-serif" font-weight="700" text-anchor="middle">+</text>
-    </svg></div>
-                <div class="piste" data-piste="1"><svg viewBox="0 0 920 2000" aria-hidden="true">
-    <rect width="920" height="2000" fill="#F3EEE4"/>
-    <rect x="56" y="156" width="88" height="88" rx="44" fill="#EAE1D2"/><rect x="170" y="186" width="230" height="30" rx="15" fill="#E0D5C2"/><rect x="500" y="157" width="365" height="86" rx="43" fill="#EAE1D2"/>
-    <text x="55" y="384" font-size="112" fill="#2B2118" font-family="'Instrument Serif', Georgia, serif" font-weight="400" font-style="italic">Grèce 2026</text>
-    <rect x="55" y="415" width="210" height="30" rx="15" fill="#E0D5C2"/><rect x="55" y="465" width="380" height="30" rx="15" fill="#E0D5C2"/><rect x="55" y="515" width="270" height="30" rx="15" fill="#E0D5C2"/><rect x="55" y="565" width="290" height="30" rx="15" fill="#E0D5C2"/><rect x="55" y="615" width="470" height="30" rx="15" fill="#E0D5C2"/>
-    <rect x="58" y="686" width="804" height="111" rx="32" fill="#EAE1D2"/><rect x="68" y="697" width="204" height="89" rx="26" fill="#C8643B"/><text x="170" y="755" font-size="40" fill="#FFFFFF" font-family="'Inter Tight', system-ui, sans-serif" font-weight="700" text-anchor="middle">Étapes</text><text x="380" y="755" font-size="38" fill="#8C7B66" font-family="'Inter Tight', system-ui, sans-serif" font-weight="500" text-anchor="middle">Carte</text><text x="590" y="755" font-size="38" fill="#8C7B66" font-family="'Inter Tight', system-ui, sans-serif" font-weight="500" text-anchor="middle">Dépenses</text>
-    <rect x="55" y="833" width="810" height="585" rx="20" fill="#FFFDF8"/><rect x="90" y="890" width="64" height="64" rx="32" fill="#C8643B"/><text x="186" y="936" font-size="56" fill="#2B2118" font-family="'Instrument Serif', Georgia, serif" font-weight="700">Paris → Pollein</text><rect x="186" y="962" width="160" height="22" rx="11" fill="#E0D5C2"/>
-    <rect x="92" y="1003" width="170" height="60" rx="30" fill="#EAE1D2"/><rect x="282" y="1003" width="196" height="60" rx="30" fill="#EAE1D2"/><rect x="498" y="1003" width="178" height="60" rx="30" fill="#EAE1D2"/>
-    <rect x="92" y="1140" width="736" height="108" rx="28" fill="#2B2118"/><text x="460" y="1208" font-size="38" fill="#F3EEE4" font-family="'Inter Tight', system-ui, sans-serif" font-weight="700" text-anchor="middle">Démarrer l’itinéraire</text>
-    <rect x="92" y="1281" width="150" height="24" rx="12" fill="#E0D5C2"/><rect x="92" y="1340" width="600" height="32" rx="16" fill="#E0D5C2"/>
-    <rect x="55" y="1446" width="810" height="600" rx="20" fill="#FFFDF8"/><rect x="90" y="1503" width="64" height="64" rx="32" fill="#C8643B"/><text x="186" y="1549" font-size="56" fill="#2B2118" font-family="'Instrument Serif', Georgia, serif" font-weight="700">Pollein → Ancone</text>
-    <rect x="92" y="1616" width="170" height="60" rx="30" fill="#EAE1D2"/><rect x="282" y="1616" width="196" height="60" rx="30" fill="#EAE1D2"/><rect x="498" y="1616" width="178" height="60" rx="30" fill="#EAE1D2"/>
-    <rect x="388" y="1842" width="350" height="100" rx="50" fill="#EAE1D2"/><rect x="757" y="1837" width="106" height="106" rx="53" fill="#C8643B"/><text x="810" y="1913" font-size="76" fill="#FFFFFF" font-family="'Inter Tight', system-ui, sans-serif" font-weight="700" text-anchor="middle">+</text>
-    </svg></div>
-                <div class="piste" data-piste="2"><img src="assets/ecrans/base.jpg" alt="" width="480" height="1043"></div>
-                <p class="piste-label" data-plabel="0"><i style="background:#0E0C24"></i><i style="background:#6331FB"></i><i style="background:#88F9C0"></i>Nuit</p><p class="piste-label" data-plabel="1"><i style="background:#F3EEE4"></i><i style="background:#C8643B"></i><i style="background:#2B2118"></i>Sable</p><p class="piste-label" data-plabel="2"><i style="background:#FFFFFF"></i><i style="background:#0A0A0A"></i><i style="background:#EEF1F4"></i>Clair</p>
-                <p class="keep" data-retenue><svg viewBox="0 0 16 16" aria-hidden="true"><path pathLength="1" d="M3.2 8.6 6.4 11.6 12.8 4.6"/></svg>Retenue</p>
-                <p class="piste-label piste-label--ref" data-reflabel>Maquette retenue</p>
-                <div class="code" data-code>
-                  <p class="code-bar"><i></i><i></i><i></i><span>Etapes.tsx</span></p>
-                  <ol class="code-lines">
-                  <li data-line="0"><span class="hl"></span><code><span class="k">export function</span> <span class="f">Etapes</span>({ <span class="a">voyage</span> }) {</code></li>
-                  <li data-line="1"><span class="hl"></span><code>  <span class="k">return</span> (</code></li>
-                  <li data-line="2"><span class="hl"></span><code>    &lt;<span class="t">Ecran</span>&gt;</code></li>
-                  <li data-line="3"><span class="hl"></span><code>      &lt;<span class="t">EnTete</span> <span class="a">voyage</span>={voyage} /&gt;</code></li>
-                  <li data-line="4"><span class="hl"></span><code>      &lt;<span class="t">Onglets</span> <span class="a">actif</span>=<span class="s">"Étapes"</span> /&gt;</code></li>
-                  <li data-line="5"><span class="hl"></span><code>      &lt;<span class="t">Etape</span> <span class="a">trajet</span>=<span class="s">"Paris → Pollein"</span> /&gt;</code></li>
-                  <li data-line="6"><span class="hl"></span><code>      &lt;<span class="t">Etape</span> <span class="a">trajet</span>=<span class="s">"Pollein → Ancone"</span> /&gt;</code></li>
-                  <li data-line="7"><span class="hl"></span><code>    &lt;/<span class="t">Ecran</span>&gt;</code></li>
-                  <li data-line="8"><span class="hl"></span><code>  );</code></li>
-                  <li data-line="9"><span class="hl"></span><code>}</code></li>
-                  </ol>
-                </div>
-                <p class="badge" data-badge><i></i><span>Version de test</span><span class="badge-num"><span data-strip><b>0.1</b><b>0.2</b><b>0.3</b></span></span></p>
-                <div class="device-scene" data-scene>
-                  <div class="device-glow"></div>
-                  <div class="device" data-device>
-                    <div class="device-body">
-                      <div class="device-edge" style="--z:-1"></div><div class="device-edge" style="--z:-2"></div><div class="device-edge" style="--z:-3"></div><div class="device-edge" style="--z:-4"></div><div class="device-edge" style="--z:-5"></div><div class="device-edge" style="--z:-6"></div><div class="device-edge" style="--z:-7"></div><div class="device-edge" style="--z:-8"></div><div class="device-edge" style="--z:-9"></div><div class="device-edge" style="--z:-10"></div>
-                      <div class="device-back"><span>m</span></div>
-                      <div class="device-buttons"><i></i><i></i><i></i></div>
-                      <div class="device-front">
-                        <div class="device-bezel"></div>
-                        <div class="device-screen" data-screen>
-                          <div class="screen-live" data-live>
-                            <img class="screen-base" src="assets/ecrans/base.jpg" alt="" width="480" height="1043">
-                            <div class="tabbar" data-tabbar>
-                              <div class="tabbar-track" data-track>
-                                <span class="tab-pill" data-pill></span>
-                                <span class="tab is-active">Étapes (17)</span><span class="tab">Carte</span><span class="tab">Carnet</span><span class="tab">Listes</span><span class="tab">Notes</span><span class="tab">Dépenses</span><span class="tab">Lexique</span><span class="tab">Infos</span>
-                              </div>
-                            </div>
-                            <div class="tab-panels">
-                              <img class="tab-panel is-active" data-tab="0" src="assets/ecrans/onglet-etapes.jpg" alt="" width="480" height="628">
-                              <img class="tab-panel" data-tab="1" src="assets/ecrans/onglet-carte.jpg" alt="" width="480" height="628">
-                              <img class="tab-panel" data-tab="5" src="assets/ecrans/onglet-depenses.jpg" alt="" width="480" height="628">
-                              <img class="tab-panel" data-tab="6" src="assets/ecrans/onglet-lexique.jpg" alt="" width="480" height="628">
-                            </div>
-                            <div class="sheet-dim" data-dim></div>
-                            <img class="sheet-top" data-sheet-top="participants" src="assets/ecrans/feuille-participants-haut.jpg" alt="" width="480" height="74">
-                            <img class="sheet" data-sheet="resas" src="assets/ecrans/feuille-resas.jpg" alt="" width="480" height="695" loading="lazy">
-                            <img class="sheet" data-sheet="participants" src="assets/ecrans/feuille-participants.jpg" alt="" width="480" height="969" loading="lazy">
-                            <div class="device-tap"></div>
-                          </div>
-                          <div class="screen-intro" data-intro>
-                            <div class="screen-wire" data-wire><svg class="wf" viewBox="0 0 920 2000" aria-hidden="true">
-    <rect width="920" height="2000" fill="#fff"/>
-    <rect x="56" y="156" width="88" height="88" rx="44" fill="#E6E8F0"/><rect x="170" y="186" width="230" height="30" rx="15" fill="#D3D6E2"/><rect x="500" y="157" width="365" height="86" rx="43" fill="#E6E8F0"/>
-    <rect x="55" y="318" width="440" height="66" rx="16" fill="#BFC3D3"/>
-    <rect x="55" y="415" width="210" height="30" rx="15" fill="#E6E8F0"/><rect x="55" y="465" width="380" height="30" rx="15" fill="#E6E8F0"/><rect x="55" y="515" width="270" height="30" rx="15" fill="#E6E8F0"/><rect x="55" y="565" width="290" height="30" rx="15" fill="#E6E8F0"/><rect x="55" y="615" width="470" height="30" rx="15" fill="#E6E8F0"/>
-    <rect x="58" y="686" width="804" height="111" rx="32" fill="#E6E8F0"/><rect x="68" y="697" width="204" height="89" rx="26" fill="#fff"/>
-    <rect x="55" y="833" width="810" height="585" rx="48" fill="#F3F4F8"/><rect x="90" y="890" width="64" height="64" rx="32" fill="#BFC3D3"/><rect x="186" y="882" width="330" height="42" rx="21" fill="#D3D6E2"/><rect x="186" y="945" width="160" height="24" rx="12" fill="#E6E8F0"/>
-    <rect x="92" y="1003" width="170" height="60" rx="30" fill="#E6E8F0"/><rect x="282" y="1003" width="196" height="60" rx="30" fill="#E6E8F0"/><rect x="498" y="1003" width="178" height="60" rx="30" fill="#E6E8F0"/>
-    <rect x="92" y="1092" width="150" height="24" rx="12" fill="#E6E8F0"/><rect x="92" y="1140" width="736" height="108" rx="28" fill="#E6E8F0"/><rect x="92" y="1281" width="150" height="24" rx="12" fill="#E6E8F0"/><rect x="92" y="1340" width="600" height="32" rx="16" fill="#E6E8F0"/>
-    <rect x="55" y="1446" width="810" height="600" rx="48" fill="#F3F4F8"/><rect x="90" y="1503" width="64" height="64" rx="32" fill="#BFC3D3"/><rect x="186" y="1495" width="360" height="42" rx="21" fill="#D3D6E2"/>
-    <rect x="92" y="1616" width="170" height="60" rx="30" fill="#E6E8F0"/><rect x="282" y="1616" width="196" height="60" rx="30" fill="#E6E8F0"/><rect x="498" y="1616" width="178" height="60" rx="30" fill="#E6E8F0"/>
-    <rect x="388" y="1842" width="350" height="100" rx="50" fill="#D3D6E2"/><rect x="757" y="1837" width="106" height="106" rx="53" fill="#BFC3D3"/>
-    </svg></div>
-                            <div class="screen-real" data-real="0"></div><div class="screen-real" data-real="1"></div><div class="screen-real" data-real="2"></div><div class="screen-real" data-real="3"></div>
-                            <div class="screen-flash" data-flash="0"></div><div class="screen-flash" data-flash="1"></div><div class="screen-flash" data-flash="2"></div><div class="screen-flash" data-flash="3"></div>
-                            <div class="screen-scan" data-scan></div>
-                          </div>
-                          <div class="screen-island" data-island></div>
-                          <div class="screen-light" data-light></div>
-                        </div>
-                        <div class="device-glare"></div>
-                      </div>
-                    </div>
-                    <svg class="device-contour" viewBox="0 0 1000 2089" preserveAspectRatio="none" aria-hidden="true"><path data-contour pathLength="1" d="M500 -16 H830 A186 179 0 0 1 1016 163 V1926 A186 179 0 0 1 830 2105 H170 A186 179 0 0 1 -16 1926 V163 A186 179 0 0 1 170 -16 Z"/></svg>
-                    <div class="device-notif" data-notif><img src="assets/icon.png" alt="" width="40" height="40"><p><span class="n-top"><b>App Store</b><span>maintenant</span></span><b class="n-title">Maurice est disponible</b><span class="n-sub">Version 1.0 · iPhone</span></p></div>
-                    <div class="chip chip--a"><b>Paris → Pollein</b><small>674 km · 7 h 48</small></div>
-                    <div class="chip chip--b"><span class="chip-check">€</span><b>On te doit 25 €</b><small>Jérôme → Paul</small></div>
-                    <div class="chip chip--c"><span class="chip-avatars"><i>P</i><i>J</i></span><b>17 étapes · 5 133 km</b></div>
-                    <div class="chip chip--d"><span class="chip-ico"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M3.4 12.6l1.1-1.1M11.5 4.5l1.1-1.1"/></svg></span><b>Paris · 24°</b><small>Ensoleillé · UV 6</small></div>
-                    <div class="chip chip--e"><span class="chip-check">✓</span><b>Checklist</b><small>3 / 8 cochés</small></div>
-                    <div class="chip chip--f"><b>Γεια σου</b><small>yá sou · salut</small></div>
-                  </div>
-                  <div class="device-shadow"></div>
-                </div>
-                <svg class="note-ink" data-note-ink></svg>
-                <p class="hero-note" data-note="0"></p><p class="hero-note" data-note="1"></p><p class="hero-note" data-note="2"></p><p class="hero-note" data-note="3"></p>
-              </div>
-              </div>
-            </div>
-            <div class="rail" data-rail>
-              <ol class="rail-steps">
-                <li><button type="button" data-step="0">Cadrage</button></li>
-                <li><button type="button" data-step="1">Design</button></li>
-                <li><button type="button" data-step="2">Développement</button></li>
-                <li><button type="button" data-step="3">Mise en ligne</button></li>
-              </ol>
-              <span class="rail-track"><span class="rail-fill" data-rail-fill></span></span>
-            </div>
-          </div>
-        </div>
-      </section>
+    <section class="bloc espace" id="methode">
+      <h2 class="t2">Un écran s’allume en quatre&nbsp;temps.</h2>
+      <ol class="temps">
+        <li><div class="lampe sans veille"><div class="tel"><div class="ecran"><svg viewBox="0 0 480 1043" aria-hidden="true" style="background:#121116"><text x="48" y="190" font-size="38" fill="#CFC7BC" class="n">Dans la première</text><text x="48" y="234" font-size="38" fill="#CFC7BC" class="n">version</text><text x="48" y="310" font-size="29" fill="#CFC7BC">Connexion</text><text x="48" y="362" font-size="29" fill="#CFC7BC">Accueil</text><text x="48" y="414" font-size="29" fill="#CFC7BC">Recherche</text><text x="48" y="466" font-size="29" fill="#CFC7BC">Profil</text><text x="48" y="610" font-size="38" fill="#8D867E" class="n">Plus tard</text><text x="48" y="672" font-size="29" fill="#8D867E">Messagerie</text><text x="48" y="724" font-size="29" fill="#8D867E">Paiement</text></svg></div></div></div><div><h3 class="t3">Cadrage</h3><p>On trie : ce qui entre dans la première version, ce qui attendra.</p></div></li>
+        <li><div class="lampe sans veille"><div class="tel"><div class="ecran"><svg viewBox="0 0 480 1043" aria-hidden="true" style="background:#17151A"><g fill="none" stroke="#D9CDBD" stroke-width="2.5"><rect x="28" y="128" width="44" height="44" rx="22"/><rect x="262" y="128" width="190" height="44" rx="22"/><rect x="28" y="215" width="270" height="36" rx="8"/><rect x="28" y="275" width="150" height="18" rx="6"/><rect x="28" y="305" width="210" height="18" rx="6"/><rect x="28" y="358" width="424" height="56" rx="14"/><rect x="34" y="364" width="112" height="44" rx="10"/><rect x="28" y="436" width="424" height="300" rx="20"/><circle cx="64" cy="482" r="18"/><rect x="98" y="464" width="190" height="30" rx="8"/><rect x="48" y="530" width="90" height="34" rx="17"/><rect x="150" y="530" width="110" height="34" rx="17"/><rect x="48" y="592" width="384" height="58" rx="14"/><rect x="48" y="674" width="250" height="22" rx="6"/><rect x="28" y="756" width="424" height="300" rx="20"/><circle cx="64" cy="802" r="18"/><rect x="98" y="784" width="210" height="30" rx="8"/><circle cx="422" cy="968" r="30"/></g></svg></div></div></div><div><h3 class="t3">Design</h3><p>Plusieurs pistes pour le même écran. Vous choisissez, on affine.</p></div></li>
+        <li><div class="lampe pose veille" style="--a:.1;--h:.1"><div class="tel"><div class="ecran"><svg viewBox="0 0 480 1043" aria-hidden="true" style="background:#17151A"><g fill="none" stroke="#D9CDBD" stroke-width="2.5"><rect x="28" y="128" width="44" height="44" rx="22"/><rect x="262" y="128" width="190" height="44" rx="22"/><rect x="28" y="215" width="270" height="36" rx="8"/><rect x="28" y="275" width="150" height="18" rx="6"/><rect x="28" y="305" width="210" height="18" rx="6"/><rect x="28" y="358" width="424" height="56" rx="14"/><rect x="34" y="364" width="112" height="44" rx="10"/><rect x="28" y="436" width="424" height="300" rx="20"/><circle cx="64" cy="482" r="18"/><rect x="98" y="464" width="190" height="30" rx="8"/><rect x="48" y="530" width="90" height="34" rx="17"/><rect x="150" y="530" width="110" height="34" rx="17"/><rect x="48" y="592" width="384" height="58" rx="14"/><rect x="48" y="674" width="250" height="22" rx="6"/><rect x="28" y="756" width="424" height="300" rx="20"/><circle cx="64" cy="802" r="18"/><rect x="98" y="784" width="210" height="30" rx="8"/><circle cx="422" cy="968" r="30"/></g></svg><svg class="fait" viewBox="0 0 480 1043" aria-hidden="true" style="background:#FFF8EC"><defs><linearGradient id="lum" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFDF8"/><stop offset="1" stop-color="#FBE9CF"/></linearGradient></defs><rect width="480" height="1043" fill="url(#lum)"/><rect fill="#16141A" x="28" y="128" width="44" height="44" rx="22"/><rect fill="#EBD9BD" x="262" y="128" width="190" height="44" rx="22"/><rect fill="#16141A" x="28" y="215" width="270" height="36" rx="8"/><rect fill="#B9A88E" x="28" y="275" width="150" height="18" rx="6"/><rect fill="#B9A88E" x="28" y="305" width="210" height="18" rx="6"/><rect fill="#F0DFC5" x="28" y="358" width="424" height="56" rx="14"/><rect fill="#FFFFFF" x="34" y="364" width="112" height="44" rx="10"/><rect fill="#FFFFFF" x="28" y="436" width="424" height="300" rx="20"/><rect fill="#16141A" x="46" y="464" width="36" height="36" rx="18"/><rect fill="#16141A" x="98" y="464" width="190" height="30" rx="8"/><rect fill="#F6EAD6" x="48" y="530" width="90" height="34" rx="17"/><rect fill="#F6EAD6" x="150" y="530" width="110" height="34" rx="17"/><rect fill="#F0C88E" x="48" y="592" width="384" height="58" rx="14"/><rect fill="#CDBDA4" x="48" y="674" width="250" height="22" rx="6"/><rect fill="#FFFFFF" x="28" y="756" width="424" height="300" rx="20"/><rect fill="#16141A" x="46" y="784" width="36" height="36" rx="18"/><rect fill="#16141A" x="98" y="784" width="210" height="30" rx="8"/><rect fill="#F6EAD6" x="48" y="850" width="90" height="34" rx="17"/><rect fill="#F6EAD6" x="150" y="850" width="110" height="34" rx="17"/><rect fill="#F0C88E" x="48" y="912" width="384" height="58" rx="14"/><rect fill="#CDBDA4" x="48" y="994" width="250" height="22" rx="6"/><circle cx="422" cy="968" r="30" fill="#16141A"/></svg><div class="trait"></div></div></div></div><div><h3 class="t3">Développement</h3><p>La maquette prend vie, avec une version à tester à chaque jalon.</p></div></li>
+        <li><div class="lampe veille" style="--a:.42;--h:.42"><div class="tel"><div class="ecran"><svg viewBox="0 0 480 1043" aria-hidden="true" style="background:#FFFDF9"><rect width="480" height="1043" fill="#FFFDF9"/><rect x="36" y="128" width="136" height="136" rx="32" fill="#16141A"/><circle cx="104" cy="196" r="30" fill="#FFD9A0"/><text x="196" y="170" font-size="44" fill="#16141A" class="n">Votre app</text><text x="196" y="206" font-size="25" fill="#6B645C">Votre nom</text><rect x="196" y="224" width="132" height="46" rx="23" fill="#16141A"/><text x="262" y="255" font-size="24" fill="#FFFFFF" font-weight="600" text-anchor="middle">Obtenir</text><path d="M36 312H444M36 432H444" stroke="#E6DED2" stroke-width="2"/><text x="138" y="366" font-size="27" fill="#16141A" font-weight="600" text-anchor="middle">App Store</text><text x="138" y="400" font-size="24" fill="#6B645C" text-anchor="middle">En ligne</text><text x="342" y="366" font-size="27" fill="#16141A" font-weight="600" text-anchor="middle">Google Play</text><text x="342" y="400" font-size="24" fill="#6B645C" text-anchor="middle">En ligne</text><path d="M240 338V406" stroke="#E6DED2" stroke-width="2"/><text x="36" y="490" font-size="32" fill="#16141A" class="n">Aperçu</text><g transform="translate(36 520)"><rect width="196" height="426" rx="30" fill="#16141A"/><rect x="7" y="7" width="182" height="412" rx="24" fill="#FBE9CF"/><rect fill="#16141A" x="26" y="44" width="100" height="18" rx="6"/><rect fill="#FFFFFF" x="26" y="84" width="144" height="120" rx="16"/><rect fill="#FFFFFF" x="26" y="220" width="144" height="120" rx="16"/><rect fill="#F0C88E" x="26" y="360" width="144" height="34" rx="14"/></g><g transform="translate(252 520)"><rect width="196" height="426" rx="30" fill="#16141A"/><rect x="7" y="7" width="182" height="412" rx="24" fill="#FBE9CF"/><rect fill="#16141A" x="26" y="44" width="70" height="18" rx="6"/><rect fill="#F0C88E" x="26" y="84" width="144" height="200" rx="16"/><rect fill="#CDBDA4" x="26" y="304" width="144" height="18" rx="6"/><rect fill="#CDBDA4" x="26" y="336" width="100" height="18" rx="6"/></g><g transform="translate(468 520)"><rect width="196" height="426" rx="30" fill="#16141A"/><rect x="7" y="7" width="182" height="412" rx="24" fill="#FBE9CF"/></g></svg></div></div></div><div><h3 class="t3">Mise en ligne</h3><p>App Store et Google Play, sous vos propres comptes.</p></div></li>
+      </ol>
+    </section>
 
-      <section id="studio">
-        <h2>Ce que le studio prend en charge</h2>
-        <p class="lead">Une application, ce n'est presque jamais juste du code : il y a le cadrage, les écrans, le serveur, les comptes développeur, la revue Apple. Gabin couvre la chaîne entière — et vous n'avez qu'un seul interlocuteur, celui qui écrit l'application.</p>
-        <div class="grid">
-          <article class="card"><h3>Cadrage</h3><p>On part de votre idée ou de votre besoin métier pour en sortir un périmètre tenable : ce que fait la première version, ce qu'elle ne fait pas, et pourquoi.</p></article>
-          <article class="card"><h3>Design d'interface</h3><p>Des écrans dessinés pour être utilisés, pas pour figurer sur une plaquette. Les conventions iOS et Android sont respectées, l'app ne ressemble pas à un site web dans un cadre.</p></article>
-          <article class="card"><h3>Développement iOS et Android</h3><p>Une seule base de code pour les deux plateformes : un budget, deux applications, les mêmes écrans, les mêmes corrections au même moment.</p></article>
-          <article class="card"><h3>Serveur et données</h3><p>Comptes, synchronisation entre appareils, temps réel, photos, notifications. Hébergement en Europe par défaut.</p></article>
-          <article class="card"><h3>IA embarquée</h3><p>Quand ça sert vraiment : générer, structurer, comprendre une consigne écrite. Maurice construit un itinéraire complet à partir d'une phrase ou d'un brouillon photographié.</p></article>
-          <article class="card"><h3>Mise en ligne</h3><p>Fiches App Store et Google Play, comptes développeur, passage en revue, politique de confidentialité et suppression de compte conformes aux exigences des deux stores.</p></article>
-          <article class="card"><h3>Suite et maintenance</h3><p>Une application vit : systèmes qui changent, bugs remontés, fonctions à ajouter. Le studio reste joignable après la mise en ligne.</p></article>
-          <article class="card"><h3>Reprise d'un projet existant</h3><p>Une app laissée en plan, un prestataire parti, un code à reprendre : c'est possible, après lecture du code et un diagnostic honnête de ce qui est récupérable.</p></article>
-        </div>
-      </section>
+    <section class="bloc espace" id="tarifs">
+      <div class="tete"><h2 class="t2">750&nbsp;€ la&nbsp;journée.</h2><p class="le">Plus il y a de jours, plus la lumière est longue. Le prix ferme est fixé après le cadrage.</p></div>
+      <ul class="tubes">
+        <li class="veille" style="--n:2"><div class="tube"></div><div class="dit"><h3 class="t3">Cadrage</h3><p class="sourd">2 jours</p><p class="prix"><span class="sourd">Prix ferme</span> <span class="lettre">1&nbsp;500&nbsp;€</span></p></div></li>
+        <li class="veille" style="--n:10"><div class="tube"></div><div class="dit"><h3 class="t3">Développement</h3><p class="sourd">10 jours minimum</p><p class="prix"><span class="sourd">À partir de</span> <span class="lettre">7&nbsp;500&nbsp;€</span></p></div></li>
+        <li class="veille" style="--n:20"><div class="tube"></div><div class="dit"><h3 class="t3">De l’idée au store</h3><p class="sourd">20 jours minimum</p><p class="prix"><span class="sourd">À partir de</span> <span class="lettre">15&nbsp;000&nbsp;€</span></p></div></li>
+      </ul>
+      <p style="margin-top:44px"><a class="lien" href="/tarifs.html">Voir les tarifs</a></p>
+    </section>
 
-      <section id="tarifs">
-        <h2>Ce que ça coûte</h2>
-        <p class="lead">Trois formats, selon ce que vous avez déjà en main. Les montants « à partir de » sont des planchers, pas des estimations : le prix ferme est arrêté à l'issue du cadrage, une fois le périmètre écrit.</p>
-        <div class="offers">
-          <article class="offer offer--feature">
-            <h3>Cadrage</h3>
-            <p class="price"><span class="price-from">prix ferme</span>1 500 €<small>2 jours</small></p>
-            <p>Transformer une idée en périmètre : ce que fait la première version, ce qu'elle ne fait pas, les écrans clés, les risques techniques. Vous repartez avec un document utilisable — et un prix ferme pour la suite.</p>
-            <p class="offer-flag">Déduit du devis si vous poursuivez avec le studio.</p>
-          </article>
-          <article class="offer">
-            <h3>Développement</h3>
-            <p class="price"><span class="price-from">à partir de</span>7 500 €<small>10 jours minimum</small></p>
-            <p>Vos maquettes et votre périmètre sont prêts : le studio prend le relais technique. Développement iOS et Android, serveur, mise en ligne sur les deux stores.</p>
-            <p class="offer-flag">Suppose des maquettes finalisées et un périmètre écrit. Sinon, c'est le format complet.</p>
-          </article>
-          <article class="offer">
-            <h3>De l'idée au store</h3>
-            <p class="price"><span class="price-from">à partir de</span>15 000 €<small>20 jours minimum</small></p>
-            <p>Tout : cadrage, design des écrans, développement iOS et Android, serveur et données, publication sur l'App Store et Google Play sous vos comptes.</p>
-            <p class="offer-flag">Le format le plus fréquent quand on part d'une idée.</p>
-          </article>
-        </div>
-        <p class="note">Base de facturation : <strong>750 € par jour</strong>. Les évolutions après la mise en ligne sont facturées au même tarif, ou au forfait annuel si vous préférez lisser. Pas de frais de gestion, pas de licence à payer au studio : l'application et son code sont à vous.</p>
-      </section>
-
-      <section id="applications">
-        <h2>Nos applications</h2>
-        <p class="lead">Gabin édite aussi ses propres applications, développées, publiées et maintenues en interne. Ce sont elles, la démonstration : ce que vous voyez ci-dessous est ce que le studio sait faire de bout en bout.</p>
-        <div class="apps">
-          <a class="app-card" href="maurice.html">
-            <img src="assets/icon.png" alt="" width="72" height="72">
-            <div>
-              <h3>Maurice</h3>
-              <p>Préparer un roadtrip à plusieurs : étapes, carte, compagnons, checklist, dépenses partagées et carnet de voyage. Un itinéraire conçu par l'IA si vous partez d'une simple idée.</p>
-              <span class="app-meta">Disponible sur iPhone · Android en préparation</span>
-            </div>
-          </a>
-        </div>
-        <p class="note">D'autres applications sont en préparation. Elles apparaîtront ici.</p>
-      </section>
-
-      <section id="contact">
-        <div class="contact-panel">
-          <h2>Parler de votre projet</h2>
-          <p>Décrivez en quelques lignes ce que vous voulez faire, pour qui, et sous quelle échéance. Une réponse vous parvient sous 48 heures ouvrées — y compris quand la réponse est non.</p>
-          <div class="cta-row">
-            <a class="btn btn--primary" href="mailto:contact@gabin-studio.fr?subject=Projet%20d%27application&amp;body=Bonjour%2C%0A%0ACe%20que%20je%20voudrais%20faire%20%3A%0A%0AQui%20utilisera%20l%27application%20%3A%0A%0AMon%20%C3%A9ch%C3%A9ance%20%3A%0A%0AMon%20budget%20%3A%0A%0AL%27existant%20%28site%2C%20maquettes%2C%20outil%20interne%29%20%3A%0A%0A">Écrire au studio</a>
-          </div>
-          <p class="meta">Ou directement : <a href="mailto:contact@gabin-studio.fr">contact@gabin-studio.fr</a></p>
-          <p class="note">Gabin travaille sur peu de projets à la fois : c'est ce qui permet de répondre vite et de suivre sérieusement. Pour savoir si un créneau est libre, le plus simple est d'écrire.</p>
-          <h3>Ce qui aide à vous répondre vite</h3>
-          <ul class="checklist">
-            <li>Ce que l'application doit faire, en trois phrases.</li>
-            <li>Qui l'utilisera, et sur quel téléphone.</li>
-            <li>Votre échéance, s'il y en a une.</li>
-            <li>L'ordre de grandeur du budget — ça évite de se faire perdre du temps mutuellement.</li>
-            <li>Ce qui existe déjà : site, maquettes, outil interne, début de code.</li>
-          </ul>
-        </div>
-      </section>
-
-      <section id="editeur">
-        <h2>Qui est derrière</h2>
-        <p>Gabin est le nom commercial de <strong>Paul Renauldon</strong>, entrepreneur individuel établi à Paris. Les applications du studio — les siennes comme celles de ses clients — sont conçues, développées, publiées et maintenues en propre.</p>
-        <div class="table-wrap">
-          <table>
-            <tbody>
-              <tr><td data-label="Entité">Entité légale</td><td data-label="Valeur">Paul Renauldon, entrepreneur individuel</td></tr>
-              <tr><td data-label="Entité">Nom commercial</td><td data-label="Valeur">Gabin</td></tr>
-              <tr><td data-label="Entité">Contact</td><td data-label="Valeur"><a href="mailto:contact@gabin-studio.fr">contact@gabin-studio.fr</a></td></tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
-    </main>
-
-    <footer class="bottom">
-      <nav class="site-map" aria-label="Plan du site">
-        <div>
-          <p class="site-map-head">Studio</p>
-          <ul>
-          <li><a href="./">Le studio</a></li>
-          <li><a href="./#tarifs">Tarifs</a></li>
-          <li><a href="mailto:contact@gabin-studio.fr">Contact</a></li>
-          <li><a href="./mentions-legales.html">Mentions légales</a></li>
-          </ul>
-        </div>
-        <div>
-          <p class="site-map-head">Maurice</p>
-          <ul>
-          <li><a href="./maurice.html">L'application</a></li>
-          <li><a href="./confidentialite.html">Confidentialité</a></li>
-          <li><a href="./supprimer-compte.html">Supprimer mon compte</a></li>
-          </ul>
-        </div>
-      </nav>
-      <div>© 2026 Gabin — Paul Renauldon, entrepreneur individuel.</div>
-    </footer>
+    <section class="bloc fin" id="contact">
+      <div class="lampe eteint"><div class="tel"><div class="ecran"><div class="couche allume"><svg viewBox="0 0 480 1043" aria-hidden="true" style="background:#FBF9F5"><text x="36" y="84" font-size="26" fill="#16141A" font-weight="600">17:29</text><text x="36" y="176" font-size="27" fill="#16141A">Annuler</text><circle cx="420" cy="166" r="28" fill="#16141A"/><path d="M420 180V153M408 164l12-12 12 12" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><text x="36" y="268" font-size="44" fill="#16141A" class="n">Une application</text><g stroke="#DDD6CC" stroke-width="2"><path d="M36 300H444M36 364H444"/></g><text x="36" y="341" font-size="25" fill="#16141A">À : contact@gabin-studio.fr</text><text x="36" y="424" font-size="27" fill="#16141A">Bonjour,</text><text x="36" y="486" font-size="27" fill="#16141A">Elle doit</text><text x="36" y="548" font-size="27" fill="#16141A">Elle est pour</text><text x="36" y="610" font-size="27" fill="#16141A">Il la faudrait avant</text><g stroke="#A9A198" stroke-width="2" stroke-dasharray="3 7"><path d="M160 490H444M216 552H444M290 614H444"/></g><rect class="curseur" x="160" y="458" width="3" height="34" fill="#16141A"/></svg></div></div></div></div>
+      <div class="dit"><h2 class="t2">Celui-ci attend votre&nbsp;idée.</h2><p class="le">Une réponse sous 48 heures ouvrées, y compris quand c’est non.</p><a class="pill" href="/contact.html">Parler de votre projet</a></div>
+    </section>
+  </main>
+  <footer class="pied" id="plan">
+    <p class="sourd">© 2026 Gabin<br>Paul Renauldon, entrepreneur individuel, Paris</p>
+    <nav aria-label="Studio"><p class="sourd">Studio</p><a href="/studio.html">Le studio</a><a href="/tarifs.html">Tarifs</a><a href="/contact.html">Contact</a><a href="/mentions-legales.html">Mentions légales</a></nav>
+    <nav aria-label="Maurice"><p class="sourd">Maurice</p><a href="/maurice.html">L’application</a><a href="/confidentialite.html">Confidentialité</a><a href="/supprimer-compte.html">Supprimer mon compte</a></nav>
+  </footer>
   </div>
-  <script src="hero.js" defer></script>
 </body>
 </html>

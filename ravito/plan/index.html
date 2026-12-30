@@ -4,7 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Plan Ravito</title>
-  <meta name="description" content="Un plan de ravitaillement pour la randonnée, partagé depuis l'application Ravito.">
+  <meta name="description" content="Un plan de ravitaillement pour la randonnée, partagé depuis l’application Ravito.">
+  <meta name="theme-color" content="#0C0B10">
   <!-- Page d'un lien privé : rien à faire dans un moteur de recherche. -->
   <meta name="robots" content="noindex, nofollow">
   <!-- ⚠️ CETTE PAGE DOIT RESTER SERVIE À `/ravito/plan/` : c'est le chemin
@@ -14,65 +15,51 @@
        Le plan est entièrement contenu dans l'URL (`?p=`, ou `#p=` pour les anciens
        liens). Avec `?p=`, il est transmis à l'hébergeur (GitHub Pages) quand la
        page s'ouvre dans un navigateur : la page de confidentialité le dit. -->
-  <link rel="icon" href="/assets/favicon.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/styles.css">
-  <style>
-    .plan { margin-top: 1.75rem; }
-    .plan h2 { margin-top: 0; font-size: 1.05rem; }
-    .plan ul { list-style: none; margin: 0 0 1rem; padding: 0; }
-    .plan li { display: flex; gap: 1rem; padding: 0.55rem 0; border-bottom: 1px solid var(--border); }
-    .plan li:last-child { border-bottom: 0; }
-    .plan .t { min-width: 4.5rem; font-variant-numeric: tabular-nums; font-weight: 600; color: var(--mint); }
-    .plan .l { overflow-wrap: anywhere; }
-    .plan .notes { white-space: pre-line; overflow-wrap: anywhere; margin: 0 0 1rem; }
-    .plan .notes strong { display: block; color: var(--mint); font-size: 0.85rem; letter-spacing: 0.06em; text-transform: uppercase; }
-  </style>
+  <link rel="icon" href="/assets/gabin-icone.svg" type="image/svg+xml">
+  <link rel="icon" href="/assets/gabin-32.png" sizes="32x32">
+  <link rel="apple-touch-icon" href="/assets/gabin-180.png">
+  <link rel="preload" href="/assets/polices/newsreader.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/polices/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/site.css">
+  <script>document.documentElement.classList.add('js')</script>
+  <script src="/site.js" defer onerror="document.documentElement.classList.remove('js')"></script>
 </head>
 <body>
-  <div class="wrap wrap--narrow">
-    <header class="top">
-      <a class="brand" href="/"><img src="/assets/gabin.svg" alt="" width="36" height="36">Gabin</a>
-    </header>
+  <div class="salle">
+  <a class="passer" href="#contenu">Aller au contenu</a>
+  <header class="haut">
+    <a class="logo" href="/">Gabin</a>
+    <nav aria-label="Navigation principale">
+      <a href="/studio.html">Le studio</a>
+      <a href="/tarifs.html">Tarifs</a>
+      <a href="/applications.html">Applications</a>
+      <a href="/contact.html">Contact</a>
+    </nav>
+    <a class="ouvre-menu" href="#plan" role="button">Menu</a>
+  </header>
+  <dialog class="menu" aria-label="Menu"><div class="menu-in">
+    <div class="haut"><a class="logo" href="/">Gabin</a><button class="ouvre-menu ferme" type="button">Fermer</button></div>
+    <nav aria-label="Menu">
+      <a href="/studio.html" style="--i:0">Le studio</a>
+      <a href="/tarifs.html" style="--i:1">Tarifs</a>
+      <a href="/applications.html" style="--i:2">Applications</a>
+      <a href="/contact.html" style="--i:3">Contact</a>
+    </nav>
+    <div class="menu-bas"><a class="lien" href="mailto:contact@gabin-studio.fr">contact@gabin-studio.fr</a><a class="pill" href="/contact.html">Parler de votre projet</a></div>
+  </div></dialog>
 
-    <main>
-      <section class="hero hero--plain">
-        <p class="eyebrow" id="eyebrow">Plan Ravito</p>
-        <h1 id="title">Un plan de ravitaillement</h1>
-        <p class="lead" id="lead">Quoi manger et boire pendant la rando, et quand — partagé depuis l'application Ravito.</p>
-
-        <div class="cta-row">
-          <a class="btn btn--primary" id="open" href="#" hidden>Ouvrir dans Ravito</a>
-        </div>
-        <p class="meta" id="hint" style="margin-top:1.25rem">Pas encore l'app ? Ravito est gratuite sur iPhone : <a href="https://apps.apple.com/app/id6836711671">télécharge-la sur l'App Store</a>, puis rouvre ce lien.</p>
-      </section>
-
-      <section class="card plan" id="plan" hidden>
-        <h2 id="duration"></h2>
-        <p class="notes" id="notes" hidden><strong>À prévoir</strong><span id="notes-text"></span></p>
-        <ul id="items"></ul>
-        <ul id="recurring"></ul>
-      </section>
-
-      <p class="note" style="margin-top:1.5rem">Tout le plan est contenu dans le lien lui-même : Gabin n'en garde aucune copie. <a href="/ravito/confidentialite/">Confidentialité</a></p>
-    </main>
-
-    <footer class="bottom">
-      <nav class="site-map" aria-label="Plan du site">
-        <div>
-          <p class="site-map-head">Studio</p>
-          <ul>
-          <li><a href="/">Le studio</a></li>
-          <li><a href="mailto:contact@gabin-studio.fr">Contact</a></li>
-          <li><a href="/mentions-legales.html">Mentions légales</a></li>
-          </ul>
-        </div>
-      </nav>
-    </footer>
+  <main id="contenu">
+    <section class="rebond partage">
+      <div class="dit"><div class="icone" style="--c:var(--rouge)"><img src="/assets/site/ravito-icone.webp" alt="Icône de Ravito" width="416" height="416" decoding="async"></div><h1 class="t1" id="title">Un plan de ravitaillement</h1><p class="le" id="lead">On t’a partagé ce plan : quoi manger et boire pendant la rando, et quand.</p><div class="gestes"><a class="pill" id="open" href="#" hidden>Ouvrir dans Ravito</a><a class="lien" id="store" href="https://apps.apple.com/app/id6836711671">Télécharger sur l’App Store</a></div><p class="sourd" id="hint">Pas encore l’app ? Installe-la, puis rouvre ce lien. Ravito est gratuite, sur iPhone.</p><p class="sourd">Tout le plan est contenu dans le lien lui-même : Gabin n’en garde aucune copie. <a href="/ravito/confidentialite/">Confidentialité</a></p></div>
+      <div class="papier plan" id="plan-rando" hidden><h2 id="duration"></h2><div id="recurring"></div><ul class="prises" id="items"></ul><div id="notes" hidden><p style="margin-bottom:4px"><strong>À prévoir</strong></p><p class="notes" id="notes-text"></p></div></div>
+    </section>
+  </main>
+  <footer class="pied" id="plan">
+    <p class="sourd">© 2026 Gabin<br>Paul Renauldon, entrepreneur individuel, Paris</p>
+    <nav aria-label="Studio"><p class="sourd">Studio</p><a href="/studio.html">Le studio</a><a href="/tarifs.html">Tarifs</a><a href="/contact.html">Contact</a><a href="/mentions-legales.html">Mentions légales</a></nav>
+    <nav aria-label="Ravito"><p class="sourd">Ravito</p><a href="/ravito/">L’application</a><a href="/ravito/confidentialite/">Confidentialité</a></nav>
+  </footer>
   </div>
-
   <script>
   /*
    * Lien de partage d'un plan Ravito : https://gabin-studio.fr/ravito/plan/?p=<code>
@@ -97,8 +84,7 @@
     var el = function (id) { return document.getElementById(id); };
 
     function fail() {
-      el('eyebrow').textContent = 'Lien invalide';
-      el('title').textContent = 'Ce lien ne contient pas de plan';
+      el('title').textContent = 'Ce lien ne contient pas de\u00a0plan.';
       el('lead').textContent = "Le lien est incomplet ou a été coupé par la messagerie. Demande à la personne qui te l'a envoyé de le repartager.";
       el('hint').hidden = true;
     }
@@ -118,11 +104,27 @@
     function text(x, max) { return typeof x === 'string' ? x.slice(0, max) : null; }
     function fmt(min) { return Math.floor(min / 60) + ':' + String(min % 60).padStart(2, '0'); }
 
+    // Couleur d'une prise, déduite de son texte : mêmes règles que src/kinds.ts
+    // du dépôt pitghi/ravito (le premier type trouvé dans le texte l'emporte).
+    var TYPES = [
+      ['#F0B400', /⚡|electrolyte|\bpastille/],
+      ['#D9143E', /🧃|\bcompote|\bgels?\b|\bgourdes? de fruits/],
+      ['#D9143E', /🍬|🍭|🍫|🍌|🍎|🍇|\bpates? de fruits?|\bbonbon|\bfruits? secs?|\bbanane|\bdatte|\babricot|\bpomme|\borange|\braisin|\bchocolat|\bsucre|\bgateau|\bmiel/],
+      ['#FF8214', /🥜|🥪|🧀|🥨|\bbarres?\b|\bsale|\bsnack|\bsandwich|\bpique-?nique|\brepas|\bfromage|\bsaucisson|\bjambon|\bpain|\bchips|\bcracker|\bnoix|\bamande|\bcacahuete|\bencas/]
+    ];
+    var EAU = /💧|🚰|\beau\b|\bgorgee|\bboire|\bbois\b|\bhydrat/;
+    function couleur(texte) {
+      var s = texte.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''), ou = Infinity, c = null;
+      TYPES.forEach(function (t) { var i = s.search(t[1]); if (i >= 0 && i < ou) { ou = i; c = t[0]; } });
+      return c || (EAU.test(s) ? '#2F62F0' : '#A9A198');
+    }
+
     function row(list, left, right) {
       var li = document.createElement('li');
-      var t = document.createElement('span'); t.className = 't'; t.textContent = left;
-      var l = document.createElement('span'); l.className = 'l'; l.textContent = right;
-      li.appendChild(t); li.appendChild(l); list.appendChild(li);
+      var i = document.createElement('i'); i.style.setProperty('--k', couleur(right));
+      var t = document.createElement('b'); t.textContent = left;
+      var l = document.createElement('span'); l.textContent = right;
+      li.appendChild(i); li.appendChild(t); li.appendChild(l); list.appendChild(li);
     }
 
     if (!m) return fail();
@@ -139,15 +141,19 @@
       return Array.isArray(x) ? [num(x[0], 5, 1440), text(x[1], 200)] : [null, null];
     }).filter(function (x) { return x[0] !== null && x[1] !== null; });
 
-    document.title = name + ' · Plan Ravito';
+    document.title = name + ' | Plan Ravito';
     el('title').textContent = name;
     el('duration').textContent = duration ? 'Durée prévue : ' + fmt(duration) : 'Programme';
     items.forEach(function (x) { row(el('items'), fmt(x[0]), x[1]); });
-    recurring.forEach(function (x) { row(el('recurring'), 'toutes les ' + x[0] + ' min', x[1]); });
-    if (!recurring.length) el('recurring').hidden = true;
+    recurring.forEach(function (x) {
+      var p = document.createElement('p');
+      p.textContent = 'Toutes les ' + x[0] + ' minutes : ' + x[1];
+      el('recurring').appendChild(p);
+    });
+    if (!items.length) el('items').hidden = true;
     var notes = (text(w.t, 1000) || '').trim();
     if (notes) { el('notes-text').textContent = notes; el('notes').hidden = false; }
-    el('plan').hidden = false;
+    el('plan-rando').hidden = false;
 
     var deepLink = 'ravito://plan#p=' + m[1];
     var open = el('open');
