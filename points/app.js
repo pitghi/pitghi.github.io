@@ -1,6 +1,6 @@
 // Compteur de points : accueil, lancement d'une partie, règles, et aiguillage entre les écrans.
 import { html, render, useState } from './preact-htm.js';
-import { JEUX, etat, classement, petitGagne } from './moteur.js';
+import { JEUX, etat, classement, petitGagne, nbManchesSkull } from './moteur.js';
 import { creer, retenir, statut, corriger } from './partie.js';
 import { S, maj, brancher, route, aller, revenir, surChangement, reglages, Barre, Confirmer, Crayon, Chevron, liste, nb } from './communs.js';
 import { Scene, Porte } from './dessins.js';
@@ -11,7 +11,7 @@ import { regles } from './regles.js';
 
 const ORDRE = ['skull', 'uno', 'six', 'flip', 'veng'];
 const MONDE = {
-  skull: { porte: ['Skull', 'King'], combien: '2 à 8 joueurs', partir: 'Lever l’ancre', dit: (r) => `${r.format === 'courte' ? 5 : 10} manches. Annonce tes plis et tiens ton pari.` },
+  skull: { porte: ['Skull', 'King'], combien: '2 à 8 joueurs', partir: 'Lever l’ancre', dit: (r) => `${nbManchesSkull({ reglages: r })} manches. Annonce tes plis et tiens ton pari.` },
   uno: { porte: ['Uno'], combien: '2 à 10 joueurs', partir: 'Distribuer', dit: (r) => (r.comptage === 'chacun' ? `Chacun garde le poids de sa main. À ${r.cible}, le plus petit total gagne.` : `Qui vide sa main marque les cartes des autres. Premier à ${r.cible}.`) },
   six: { porte: ['6 qui', 'prend'], combien: '2 à 10 joueurs', partir: 'Entrer dans l’arène', dit: (r) => `Chaque tête de bœuf te coûte un point. À ${r.cible}, c’est fini, et le plus petit score gagne.` },
   flip: { porte: ['Flip 7'], combien: '3 joueurs et plus', partir: 'Tenter sa chance', dit: (r) => `Retourne sept numéros différents sans tomber sur un doublon. Premier à ${r.cible}.` },

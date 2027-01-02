@@ -191,7 +191,6 @@ h1:focus,h2:focus{outline:0}
 .carte{position:relative;padding:2px}.carte svg{width:auto;height:clamp(58px,11.6dvh,96px);aspect-ratio:100/144}
 .chiffre:active,.carte:active{transform:scale(.94)}
 .cartes i{position:absolute;top:-5px;right:-5px;min-width:24px;height:24px;padding:0 5px;border-radius:12px;background:#141414;color:#fff;box-shadow:0 0 0 2px #fff;font-size:15px;line-height:24px;font-style:normal;font-weight:700;text-align:center}
-.carte small{position:absolute;left:0;right:0;bottom:16%;color:#fff;font-size:12px;line-height:1;font-weight:700}
 .manche.uno .pied{--bas:#fff;--bas-encre:#141414;flex:1;display:flex;flex-direction:column;justify-content:space-between}
 .manche.uno .mots strong{font-family:var(--texte);font-weight:600;font-size:18px;line-height:1.3}
 .manche.uno .mots{font-weight:600}

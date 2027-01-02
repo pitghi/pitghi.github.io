@@ -100,7 +100,7 @@ const BANDES = [
   { k: 'jaune', nom: 'Actions', dit: '20 chacune', cle: 'actions', cartes: ['plus2', 'inversion', 'passe'] },
   { k: 'vert', nom: 'Jokers', dit: '50 chacun', cle: 'jokers', cartes: ['joker', 'plus4', 'special'] },
 ];
-const NOMS_UNO = { plus2: '+2', inversion: 'Inversion', passe: 'Passe ton tour', joker: 'Joker', plus4: 'Joker +4', special: 'Joker spécial, 40 points' };
+const NOMS_UNO = { plus2: '+2', inversion: 'Inversion', passe: 'Passe ton tour', joker: 'Joker', plus4: 'Joker +4', special: 'Autre Joker' };
 
 function Uno({ p, b, j, s, r, c }) {
   const chacun = r.comptage === 'chacun', g = p.joueurs.find((x) => x.id === b.gagnant);
@@ -117,7 +117,7 @@ function Uno({ p, b, j, s, r, c }) {
   return html`${chacun ? html`<${Titre} nom=${j.nom} suite=${html`que te <i>reste-t-il ?</i>`} />` : html`<${Titre} nom=${g.nom} lien=" a fini !" suite=${html`Que <i>reste-t-il</i> aux autres ?`} />`}
     <div class="plan">${BANDES.map((d) => html`<section class=${'couleur ' + d.k}>
       <div class="somme"><b>${x[d.cle]}</b><div><strong>${d.nom}</strong><span>${d.dit}</span></div></div>
-      <div class="cartes">${d.cartes.map((k) => { const n = s.pile.filter((y) => y === k).length; return html`<button key=${k} class=${CARTE_UNO[k] ? 'carte' : 'chiffre'} aria-label=${`${NOMS_UNO[k] || k}${n ? `, ${n} compté` : ''}`} onClick=${() => poser([...s.pile, k])}>${CARTE_UNO[k] ? html`<${Svg} v="0 0 100 144" d=${CARTE_UNO[k]} />` : k}${n > 0 && html`<i>${n}</i>`}${k === 'special' && html`<small>40</small>`}</button>`; })}</div>
+      <div class="cartes">${d.cartes.map((k) => { const n = s.pile.filter((y) => y === k).length; return html`<button key=${k} class=${CARTE_UNO[k] ? 'carte' : 'chiffre'} aria-label=${`${NOMS_UNO[k] || k}${n ? `, ${n} compté` : ''}`} onClick=${() => poser([...s.pile, k])}>${CARTE_UNO[k] ? html`<${Svg} v="0 0 100 144" d=${CARTE_UNO[k]} />` : k}${n > 0 && html`<i>${n}</i>`}</button>`; })}</div>
     </section>`)}</div>
     <${Pied} c=${c} message=${chacun ? `${g.nom} a fini` : `Pour ${g.nom}`} calcul=${s.pile.length ? [x.chiffres, x.actions, x.jokers].filter((v, i) => v || (!i && !x.actions && !x.jokers)).join(' + ') : 'Touche chaque carte restante'} total=${s.pile.length || x.force ? x.total : '·'}
       lien=${s.pile.length && !x.force ? html`<button class="lien" aria-label="Annuler la dernière carte" onClick=${() => poser(s.pile.slice(0, -1))}>Annuler</button>` : !x.force && html`<div><button class="lien" onClick=${() => maj(() => { b.choix = true; })}>Changer</button> <button class="lien" onClick=${c.taper}>Taper le score</button></div>`} />`;
@@ -195,7 +195,7 @@ function alerte(p, b) {
   if (p.jeu === 'skull' && !l.some((s) => s.force != null)) {
     const plis = l.reduce((a, s) => a + (s.plis || 0), 0), d = plis - b.cartes;
     if (d > 0) return { titre: `${compte(d, 'pli')} de trop`, texte: `Vous avez compté ${compte(plis, 'pli')} pour ${compte(b.cartes, 'carte')} chacun.` };
-    if (d < 0 && p.joueurs.length > 2) return { titre: `Il manque ${compte(-d, 'pli')}`, texte: `Vous avez compté ${compte(plis, 'pli')} pour ${compte(b.cartes, 'carte')} chacun. C’est normal si le Kraken est passé par là.` };
+    if (d < 0 && p.joueurs.length > 2) return { titre: `Il manque ${compte(-d, 'pli')}`, texte: `Vous avez compté ${compte(plis, 'pli')} pour ${compte(b.cartes, 'carte')} chacun. C’est normal si un pli a été détruit, par le Kraken par exemple.` };
   }
   const tetes = p.jeu === 'six' ? l.reduce((a, s) => a + (s.tetes || 0), 0) : 0;
   if (tetes > M.TETES_MAX) return { titre: 'Trop de têtes', texte: `Vous avez compté ${tetes} têtes, le jeu entier n’en a que ${M.TETES_MAX}.` };

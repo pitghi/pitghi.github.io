@@ -61,7 +61,7 @@ const cibles = (titre, officiel, ...v) => ({ cle: 'cible', titre, choix: v.map((
 const REGLAGES = {
   skull: [
     { cle: 'version', titre: 'Cartes', choix: [['base', 'Jeu de base', '2 à 8 joueurs'], ['extension', 'Avec l’extension', '2 à 9 joueurs']] },
-    { cle: 'format', titre: 'Manches', choix: [['classique', '10 manches', 'de 1 à 10 cartes, règle officielle'], ['paires', '10 manches paires', '2, 2, 4, 4, 6, 6, 8, 8, 10, 10 cartes'], ['courte', '5 manches', 'de 6 à 10 cartes, partie courte']] },
+    { cle: 'format', titre: 'Manches', choix: [['classique', '10 manches', 'de 1 à 10 cartes, règle officielle'], ['courte', 'Prêt au combat', '5 manches, de 6 à 10 cartes'], ['eclair', 'Attaque éclair', '5 manches de 5 cartes'], ['paires', 'Pas d’impair', '10 manches : 2, 2, 4, 4, 6, 6, 8, 8, 10, 10 cartes'], ['tourbillon', 'Tourbillon', '10 manches : 9, 9, 7, 7, 5, 5, 3, 3, 1, 1 carte'], ['barrage', 'Tir de barrage', '10 manches de 10 cartes']] },
     { cle: 'comptage', titre: 'Décompte', choix: [['classique', 'Classique', '20 points par pli annoncé'], ['rascal', 'De Rascal', '10 points par carte, quel que soit le pari']] },
     { cle: 'bonusRates', titre: 'Bonus quand le pari est raté', choix: [[false, 'Perdus', 'règle officielle'], [true, 'Gardés', 'certaines tables jouent comme ça']], si: (r) => r.comptage !== 'rascal' },
   ],
@@ -79,7 +79,7 @@ const REGLAGES = {
 
 // Le résumé d'une ligne sous les joueurs, à l'écran de lancement.
 export const resume = (jeu, r) => ({
-  skull: () => [{ classique: '10 manches', paires: '10 manches paires', courte: '5 manches' }[r.format], r.comptage === 'rascal' ? 'décompte de Rascal' : r.bonusRates ? 'bonus gardés' : 'décompte classique'],
+  skull: () => [{ classique: '10 manches', courte: 'Prêt au combat', eclair: 'Attaque éclair', paires: 'Pas d’impair', tourbillon: 'Tourbillon', barrage: 'Tir de barrage' }[r.format], r.comptage === 'rascal' ? 'décompte de Rascal' : r.bonusRates ? 'bonus gardés' : 'décompte classique'],
   uno: () => [`Premier à ${r.cible}`, r.comptage === 'chacun' && 'chacun pour soi'],
   six: () => [`Fin à ${r.cible} têtes`],
   flip: () => [`Premier à ${r.cible}`],
