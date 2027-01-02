@@ -27,6 +27,9 @@ export const FORMATS_SKULL = {
   classique: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
   paires: [2, 2, 4, 4, 6, 6, 8, 8, 10, 10],
   courte: [6, 7, 8, 9, 10],
+  eclair: [5, 5, 5, 5, 5],
+  tourbillon: [9, 9, 7, 7, 5, 5, 3, 3, 1, 1],
+  barrage: [10, 10, 10, 10, 10, 10, 10, 10, 10, 10],
 };
 
 const extension = (r) => r.version === 'extension';
@@ -71,7 +74,8 @@ export function scoreSkull(s, cartes, r) {
 
 export const CARTES_UNO = {
   0: 0, 1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6, 7: 7, 8: 8, 9: 9,
-  plus2: 20, inversion: 20, passe: 20, joker: 50, plus4: 50, special: 40,
+  plus2: 20, inversion: 20, passe: 20, joker: 50, plus4: 50,
+  special: 50, // les autres Jokers : Changement de main, Joker personnalisable
 };
 
 export function scoreUno(s) {
