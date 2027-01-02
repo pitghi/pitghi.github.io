@@ -172,7 +172,7 @@ Les lire avec `curl` dans un dossier à part, puis `pdftotext -layout`.
 | Skull King, anglais | https://cdn.shopify.com/s/files/1/0565/3230/4053/files/sk_rulebook_optimized.pdf?v=1652992950 |
 | Skull King, extension | https://cdn.shopify.com/s/files/1/0565/3230/4053/files/Skull_King_Expansion_Rulebook_Web.pdf?v=1753214318 |
 | Skull King, cartes de l'extension | https://cdn.shopify.com/s/files/1/0565/3230/4053/files/SKEP_Rule_cards_web.pdf?v=1760970363 |
-| Uno, W2087 | le chercher sur https://service.mattel.com/ |
+| Uno, le français est dans le même fichier | https://service.mattel.com/instruction-sheets/files/W2087%20UNO%5BEnglish-French-German-Italian-Dutch-Spanish-Portuguese-Swedish-Finish-Danish-Norwegian-Polish-Czech-Slovak-Hungarian-Russian-Greek-Turkish-Arabic%5D%5B19A%5D.PDF.pdf |
 | 6 qui prend | https://cdn.1j1ju.com/medias/e6/4b/d2-6-qui-prend-regle.pdf |
 | Flip 7, français | https://flip-7.com/wp-content/uploads/2026/06/flip7_regles_fr_2.0.pdf |
 | Flip 7, anglais | https://cdn.shopify.com/s/files/1/0611/3958/3198/files/25_FLIP_7_TB_RULES_C_Rev_9_2_25_ND.pdf?v=1756935535 |
@@ -190,3 +190,7 @@ Les lire avec `curl` dans un dossier à part, puis `pdftotext -layout`.
 
 Ces sites sont les seuls que le réseau de l'environnement laisse lire, en plus
 des dépôts de code et de paquets. La recherche web, elle, va partout.
+
+play-in.com refuse souvent la lecture automatique (erreur 403) : ne pas insister
+ni contourner. Le livret anglais du Roi des Nains dit la même chose, et pour
+l'extension de Skyjo la recherche web suffit.
