@@ -1,45 +1,15 @@
 // La saisie d'une manche. Le même déroulé partout (un joueur, un total, « Au tour de… »), un décor et des touches par jeu.
+// Les jeux arrivés ensuite ont chacun leur fichier ; ceux du début sont ici.
 import { html, useState, useLayoutEffect, useRef } from './preact-htm.js';
 import * as M from './moteur.js';
 import { prochain, valider, enregistrerCorrection, supprimerManche } from './partie.js';
-import { S, maj, aller, revenir, Barre, Clavier, Confirmer, Fleche, Moins, Plus, Retirer, de, nb, plus, s as compte } from './communs.js';
+import { S, maj, aller, revenir, Barre, Clavier, Confirmer, Fleche, Retirer, de, nb, plus, s as compte, mot, leMot, ceMot, Maj } from './communs.js';
+import { Bande, Pas, Pied, Titre, suite, bascule } from './pieces.js';
 import { Horizon, Bete, Svg, CARTE_UNO, COULEURS_UNO, ENCRES_FLIP, carteSix } from './dessins.js';
-
-const suite = (n) => Array.from({ length: n }, (_, i) => i);
-const bascule = (l, v) => (l.includes(v) ? l.filter((x) => x !== v) : [...l, v]);
-
-/* ---------- Pièces communes ---------- */
-
-// Les prénoms, pour sauter d'un joueur à l'autre et voir qui est déjà compté.
-function Bande({ p, b, pts, choisir, debut }) {
-  const ref = useRef();
-  useLayoutEffect(() => { const a = ref.current.querySelector('.actif'); if (a) ref.current.scrollTo({ left: a.offsetLeft - (ref.current.clientWidth - a.offsetWidth) / 2 }); }, [b.actif]);
-  return html`<div class="bande" role="group" aria-label="Joueurs" ref=${ref}>${debut}${p.joueurs.map((x) => {
-    const fait = M.estSaisi(p, b, x.id);
-    return html`<button key=${x.id} class=${(x.id === b.actif ? 'actif ' : '') + (fait ? 'fait' : '')} aria-pressed=${x.id === b.actif} onClick=${() => choisir(x.id)}>${x.nom}${fait && html` <b>${nb(pts[x.id] ?? 0)}</b>`}</button>`;
-  })}</div>`;
-}
-
-const Pas = ({ nom, valeur, min, max, faire }) => html`<div class="pas" role="group" aria-label=${nom}>
-  <button aria-label=${`Enlever 1 : ${nom}`} disabled=${valeur == null || valeur <= min} onClick=${() => faire(valeur - 1)}><${Moins} /></button>
-  <output>${valeur ?? '?'}</output>
-  <button aria-label=${`Ajouter 1 : ${nom}`} disabled=${valeur != null && valeur >= max} onClick=${() => faire(valeur == null ? min : valeur + 1)}><${Plus} /></button>
-</div>`;
-
-function Pied({ c, message, calcul, total, children, lien }) {
-  const { st, force, taper, effacer } = c;
-  return html`<footer class="pied">
-    ${children}
-    <div class="bilan">
-      <div class="mots"><div role="status"><strong>${force ? 'Score tapé' : message}</strong><span>${force ? 'à la main' : calcul}</span></div>
-        ${lien || html`<button class="lien" onClick=${force ? effacer : taper}>${force ? 'Revenir au calcul' : 'Taper le score'}</button>`}</div>
-      <button class=${'total' + (String(total).length > 3 ? ' long' : '')} aria-label=${`Total : ${total}. Taper un autre score`} onClick=${taper}>${total}</button>
-    </div>
-    <button class="cta suite" disabled=${!st.pret} onClick=${st.faire}>${st.texte}</button>
-  </footer>`;
-}
-
-const Titre = ({ nom, lien = ',', suite: reste }) => html`<h1 class=${nom.length > 9 ? 'long' : ''}>${nom}${lien} <span>${reste}</span></h1>`;
+import { Skyjo, alerteSkyjo } from './skyjo.js';
+import { Nains, alerteNains } from './nains.js';
+import { Trio } from './trio.js';
+import { Molkky } from './molkky.js';
 
 /* ---------- Skull King ---------- */
 
@@ -187,10 +157,12 @@ function Vengeance({ p, j, s, r, c }) {
 
 /* ---------- L'écran ---------- */
 
-const ECRANS = { skull: Skull, uno: Uno, six: Six, flip: Flip, veng: Vengeance };
+const ECRANS = { skull: Skull, uno: Uno, six: Six, flip: Flip, veng: Vengeance, skyjo: Skyjo, nains: Nains, trio: Trio, molkky: Molkky };
 
 // Un compte impossible ou inhabituel : on prévient avant de valider, sans bloquer.
 function alerte(p, b) {
+  if (p.jeu === 'skyjo') return alerteSkyjo(p, b);
+  if (p.jeu === 'nains') return alerteNains(p, b);
   const l = p.joueurs.map((j) => b.saisies[j.id]);
   if (p.jeu === 'skull' && !l.some((s) => s.force != null)) {
     const plis = l.reduce((a, s) => a + (s.plis || 0), 0), d = plis - b.cartes;
@@ -211,24 +183,27 @@ export function Manche({ jeu, n }) {
     if (corr) { maj(() => enregistrerCorrection(p)); revenir(`#/${jeu}/classement`); } else { maj(() => valider(p)); aller(`#/${jeu}/classement`, true); }
   };
   const verifier = () => { const a = alerte(p, b); if (a) setFen({ quoi: 'alerte', ...a }); else finir(); };
-  const x = prochain(p, b, j.id), pret = M.estSaisi(p, b, j.id);
+  const x = prochain(p, b, j.id), pret = M.estSaisi(p, b, j.id), fin = { texte: corr ? 'Enregistrer' : `Valider ${leMot(jeu)}`, faire: verifier };
   const c = {
+    fin,
     choisir, taper: () => setFen({ quoi: 'score' }), force: s.force != null, effacer: () => maj(() => { s.force = null; }),
-    st: corr ? { texte: 'Enregistrer', faire: verifier, pret: p.joueurs.every((y) => M.estSaisi(p, b, y.id) || !p.manches[n - 1].saisies[y.id]) }
+    st: corr ? { ...fin, pret: p.joueurs.every((y) => M.estSaisi(p, b, y.id) || !p.manches[n - 1].saisies[y.id]) }
       : x ? { texte: `Au tour ${de(x.nom)}`, pret, faire: () => { choisir(x.id); scrollTo(0, 0); } }
-        : { texte: 'Valider la manche', pret, faire: verifier },
+        : { ...fin, pret },
   };
   const index = corr ? n - 1 : p.manches.length, avant = M.totaux(p, index);
-  const ou = `${jeu === 'skull' && index < M.nbManchesSkull(p) ? `${index + 1} sur ${M.nbManchesSkull(p)}` : `Manche ${index + 1}`}`;
-  const Ecran = ECRANS[jeu], signe = jeu === 'skull' || (jeu === 'veng' && r.mode === 'sanspitie');
-  const bande = !(jeu === 'uno' && (r.comptage === 'gagnant' || b.gagnant == null || b.choix)) && !(jeu === 'skull' && b.phase === 'paris' && !corr);
+  const prevues = jeu === 'skull' ? M.nbManchesSkull(p) : jeu === 'nains' ? r.cible : 0;
+  const ou = `${index < prevues && jeu === 'skull' ? '' : `${Maj(mot(jeu))} `}${index + 1}${index < prevues ? ` sur ${prevues}` : ''}`;
+  const Ecran = ECRANS[jeu], signe = ['skull', 'skyjo', 'nains'].includes(jeu) || (jeu === 'veng' && r.mode === 'sanspitie');
+  const bande = !['trio', 'molkky'].includes(jeu) && !(jeu === 'uno' && r.comptage === 'gagnant') && !(['uno', 'skyjo'].includes(jeu) && (b.gagnant == null || b.choix))
+    && !(jeu === 'skull' && b.phase === 'paris' && !corr) && b.phase !== 'tuile';
   return html`<main class=${`ecran manche ${jeu}`}>
-    <${Barre} jeu=${jeu} ou=${corr ? `Corriger la ${jeu === 'skull' ? 'manche ' + n : ou.toLowerCase()}` : ou} scores=${!corr} retour=${() => revenir(corr ? `#/${jeu}/classement` : `#/${jeu}`)} />
+    <${Barre} jeu=${jeu} ou=${corr ? `Corriger ${leMot(jeu)} ${n}` : ou} scores=${!corr} retour=${() => revenir(corr ? `#/${jeu}/classement` : `#/${jeu}`)} />
     ${bande && html`<${Bande} p=${p} b=${b} pts=${M.pointsManche(p, b)} choisir=${choisir} debut=${jeu === 'skull' && !corr && html`<button class="avant" onClick=${() => maj(() => { b.phase = 'paris'; })}><${Fleche} />Paris</button>`} />`}
     <${Ecran} key=${j.id + b.phase} p=${p} b=${b} j=${j} s=${s} r=${r} c=${c} corr=${corr} avant=${avant} />
-    ${corr && html`<button class="lien supprimer" onClick=${() => setFen({ quoi: 'supprimer' })}>Supprimer cette manche</button>`}
-    ${fen && fen.quoi === 'score' && html`<${Clavier} titre=${`Score ${de(j.nom)}`} aide="Il remplace le calcul pour cette manche." valeur=${s.force ?? M.pointsManche(p, b)[j.id]} signe=${signe} min=${signe ? -9999 : 0} fermer=${() => setFen(null)} faire=${(v) => maj(() => { s.force = v; })} />`}
+    ${corr && html`<button class="lien supprimer" onClick=${() => setFen({ quoi: 'supprimer' })}>Supprimer ${ceMot(jeu)}</button>`}
+    ${fen && fen.quoi === 'score' && html`<${Clavier} titre=${`Score ${de(j.nom)}`} aide=${`Il remplace le calcul pour ${ceMot(jeu)}.`} valeur=${s.force ?? M.pointsManche(p, b)[j.id]} signe=${signe} min=${signe ? -9999 : 0} fermer=${() => setFen(null)} faire=${(v) => maj(() => { s.force = v; })} />`}
     ${fen && fen.quoi === 'alerte' && html`<${Confirmer} titre=${fen.titre} texte=${fen.texte} non="Vérifier" oui="Continuer" fermer=${() => setFen(null)} faire=${finir} />`}
-    ${fen && fen.quoi === 'supprimer' && html`<${Confirmer} titre=${`Supprimer la manche ${n} ?`} texte="Ses points seront retirés à tout le monde." oui="Supprimer" fermer=${() => setFen(null)} faire=${() => { maj(() => supprimerManche(p, n - 1)); revenir(`#/${jeu}/classement`); }} />`}
+    ${fen && fen.quoi === 'supprimer' && html`<${Confirmer} titre=${`Supprimer ${leMot(jeu)} ${n} ?`} texte="Ses points seront retirés à tout le monde." oui="Supprimer" fermer=${() => setFen(null)} faire=${() => { maj(() => supprimerManche(p, n - 1)); revenir(`#/${jeu}/classement`); }} />`}
   </main>`;
 }

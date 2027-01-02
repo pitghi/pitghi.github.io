@@ -310,6 +310,179 @@ test('Sauvegarde : aller-retour exact, et fichiers abîmés sans plantage', () =
   assert.equal(P.statut(P.creer('uno', s.table, {})), 'aucune');
 });
 
+/* ---------- Skyjo ---------- */
+
+const gs = (c, force = null) => ({ c: c.map(String), force });
+const skyjo = (gagnant, ...l) => ({ gagnant, saisies: Object.fromEntries(l.map((x, i) => ['abcdefgh'[i], Array.isArray(x) ? gs(x) : gs([], x)])) });
+
+test('Skyjo : total des cartes restantes, extension comprise', () => {
+  const t = (...c) => M.scoreSkyjo(gs(c)).total;
+  assert.equal(t(-2, -1, 0, 5, 12), 14);
+  assert.equal(t(-2, -2, -1), -5);
+  assert.equal(t(13, 'etoile', -4), 13 + 20 - 4);
+  assert.equal(M.scoreSkyjo(gs([9, 9], 3)).total, 3, 'un total tapé à la main remplace les cartes');
+  assert.deepEqual(M.cartesSkyjo({ version: 'base' }).map(Number), [-2, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+  assert.deepEqual(M.cartesSkyjo({ version: 'extension' }).filter((c) => !M.cartesSkyjo({}).includes(c)), ['-4', '13', 'etoile']);
+});
+test('Skyjo : qui finit sans avoir seul le plus petit score double ses points, s’ils sont positifs', () => {
+  const p = { jeu: 'skyjo', joueurs: table('A', 'B', 'C'), reglages: M.JEUX.skyjo.defaut, manches: [], sup: 0 };
+  const pts = (...a) => Object.values(M.pointsManche(p, skyjo(...a)));
+  assert.deepEqual(pts('a', 10, 24, 10), [20, 24, 10], 'l’exemple du livret, figure 3');
+  assert.deepEqual(pts('a', 9, 24, 10), [9, 24, 10], 'seul plus petit : rien ne change');
+  assert.deepEqual(pts('b', 10, 24, 10), [10, 48, 10]);
+  assert.deepEqual(pts('a', -3, -5, 10), [-3, -5, 10], 'un score négatif ne double pas');
+  assert.deepEqual(pts('a', 0, -5, 10), [0, -5, 10]);
+  assert.deepEqual(pts('a', [5, 5], [1, 1], [12]), [20, 2, 12]);
+  assert.equal(M.doubleSkyjo(p, skyjo('a', 10, 24, 10)), true);
+  assert.equal(M.doubleSkyjo(p, skyjo(null, 10, 24, 10)), false);
+});
+test('Skyjo : la partie s’arrête à 100 atteints ou dépassés, le plus petit total gagne', () => {
+  let p = jouer('skyjo', ['Ana', 'Bob', 'Cléo'], {}, [skyjo('a', 10, 60, 30), skyjo('c', 25, 39, 12)]);
+  assert.deepEqual(M.totaux(p), { a: 35, b: 99, c: 42 }); assert.equal(M.etat(p).finie, false); assert.equal(p.brouillon.gagnant, null);
+  Object.assign(p.brouillon, skyjo('a', 1, 1, 40)); P.valider(p);
+  assert.deepEqual(M.totaux(p), { a: 37, b: 100, c: 82 }, 'Ana finit à égalité de points avec Bob : son point double');
+  assert.deepEqual([M.etat(p).finie, M.etat(p).gagnants.map((x) => x.nom)], [true, ['Ana']]);
+  assert.deepEqual(M.classement(p).map((x) => x.nom), ['Ana', 'Cléo', 'Bob']);
+  p = jouer('skyjo', ['Ana', 'Bob'], {}, [skyjo('b', -7, 3)]);
+  assert.deepEqual(M.totaux(p), { a: -7, b: 6 }, 'un total de partie peut être négatif');
+});
+test('Skyjo : une saisie n’est complète qu’avec la personne qui a fini et au moins une carte', () => {
+  const p = P.creer('skyjo', table('Ana', 'Bob'), {}), b = p.brouillon;
+  b.saisies.a.c = ['5']; assert.equal(M.estSaisi(p, b, 'a'), false);
+  b.gagnant = 'b'; assert.equal(M.estSaisi(p, b, 'a'), true); assert.equal(M.estSaisi(p, b, 'b'), false);
+  b.saisies.b.force = 0; assert.equal(M.estSaisi(p, b, 'b'), true, 'toutes les colonnes parties : zéro, tapé à la main');
+});
+
+/* ---------- Le Roi des Nains ---------- */
+
+const donne = (tuile, ...l) => ({ tuile, saisies: Object.fromEntries(l.map((x, i) => ['abcde'[i], typeof x === 'number' ? { n: {}, carte: 0, force: x } : { carte: 0, force: null, ...x }])) });
+
+test('Le Roi des Nains : les exemples des livrets 2011 et 2021', () => {
+  const n = (tuile, o, carte = 0) => M.scoreNains({ n: o, carte, force: null }, tuile).total;
+  const sansNain = [['chevalier', 1], ['nain', -1]];
+  assert.deepEqual([n(sansNain, { chevalier: 0, nain: 6 }), n(sansNain, { chevalier: 5, nain: 1 }), n(sansNain, { chevalier: 8, nain: 6 })], [-6, 4, 2], 'Catie, Bruno et Pierre (2011)');
+  assert.equal(n([['roi', 3], ['dame', -3]], { roi: 2, dame: 1 }, 3), 6, 'deux rois, une dame et le Porte-étendard (2021)');
+  assert.equal(n([['troisquatre', 4]], { troisquatre: 3 }), 12, 'De trois quarts : +4 par 3 et par 4');
+  assert.equal(n([['fin', -2]], { fin: 3 }), -6, 'Sacrifiez l’arrière-garde : −2 par pli parmi les quatre derniers');
+  assert.equal(n([['serie', 2]], { serie: 5 }), 10, 'La loi des séries : +2 par pli d’affilée');
+  assert.equal(n([['objectif', 10]], { objectif: 1 }), 10); assert.equal(n([['objectif', 10]], { objectif: 0 }), 0);
+  assert.equal(M.scoreNains({ n: { roi: 2 }, carte: 1, force: -4 }, [['roi', 3]]).total, -4);
+});
+test('Le Roi des Nains : sept donnes, puis une de plus tant qu’il y a égalité en tête', () => {
+  const t = [['chevalier', 1]], d = (...l) => donne(t, ...l);
+  let p = jouer('nains', ['Ana', 'Bob', 'Cléo'], {}, Array(6).fill(0).map(() => d(-1, -2, -3)));
+  assert.equal(M.etat(p).finie, false); assert.deepEqual([p.brouillon.phase, p.brouillon.tuile], ['tuile', []]);
+  Object.assign(p.brouillon, d(-1, 5, 0)); P.valider(p);
+  assert.deepEqual(M.totaux(p), { a: -7, b: -7, c: -18 });
+  assert.deepEqual([M.etat(p).finie, M.etat(p).departage], [false, true]); assert.ok(p.brouillon);
+  Object.assign(p.brouillon, d(2, 2, 9)); P.valider(p); assert.equal(M.etat(p).finie, false, 'encore à égalité : une neuvième donne');
+  Object.assign(p.brouillon, d(1, 3, 0)); P.valider(p);
+  assert.deepEqual([M.etat(p).finie, M.etat(p).gagnants.map((x) => x.nom), M.totaux(p)], [true, ['Bob'], { a: -4, b: -2, c: -9 }], 'on peut gagner avec un total négatif');
+});
+test('Le Roi des Nains : plis par donne, et saisie complète quand chaque ligne de la tuile est comptée', () => {
+  assert.deepEqual([3, 4, 5].map(M.plisNains), [13, 10, 8]);
+  const p = P.creer('nains', table('Ana', 'Bob', 'Cléo'), {}), b = p.brouillon;
+  assert.equal(M.estSaisi(p, b, 'a'), false, 'pas de tuile, pas de points'); assert.equal(P.entamee(p), false);
+  b.tuile = [['roi', 3], ['dame', -3]]; assert.equal(P.entamee(p), true);
+  b.saisies.a.n = { roi: 0 }; assert.equal(M.estSaisi(p, b, 'a'), false);
+  b.saisies.a.n.dame = 0; assert.equal(M.estSaisi(p, b, 'a'), true);
+});
+
+/* ---------- Trio ---------- */
+
+const trio = (...l) => ({ gagnant: null, saisies: Object.fromEntries(l.map((t, i) => ['abcdef'[i], { t }])) });
+
+test('Trio : trois trios, deux trios liés, ou le trio de 7', () => {
+  const simple = M.JEUX.trio.defaut, picante = { ...simple, mode: 'picante' };
+  assert.equal(M.gagneTrio([1, 2], simple), false); assert.equal(M.gagneTrio([1, 2, 3], simple), true); assert.equal(M.gagneTrio([7], simple), true); assert.equal(M.gagneTrio([], simple), false);
+  assert.equal(M.gagneTrio([2, 5], picante), true, 'exemple du livret'); assert.equal(M.gagneTrio([2, 9], picante), true, 'exemple du livret');
+  assert.equal(M.gagneTrio([1, 2, 3], picante), false); assert.equal(M.gagneTrio([7], picante), true); assert.equal(M.gagneTrio([10, 6, 3], picante), true);
+  for (let a = 1; a <= 12; a++) for (let b = 1; b <= 12; b++) if (a !== b && a !== 7 && b !== 7) assert.equal(M.gagneTrio([a, b], picante), a + b === 7 || a - b === 7 || b - a === 7, `${a} et ${b}`);
+});
+test('Trio : une manche gagnée vaut un point, la soirée s’arrête quand on veut ou à la cible', () => {
+  let p = jouer('trio', ['Ana', 'Bob', 'Cléo'], {}, [trio([1, 2, 3], [4], []), trio([], [7], [1, 2]), trio([5, 6, 8], [], [])]);
+  assert.deepEqual(M.totaux(p), { a: 2, b: 1, c: 0 }); assert.equal(M.etat(p).finie, false, 'sans limite');
+  P.arreter(p); assert.deepEqual([M.etat(p).finie, M.etat(p).gagnants[0].nom, p.brouillon], [true, 'Ana', null]);
+  P.reprendre(p); assert.equal(M.etat(p).finie, false); assert.ok(p.brouillon);
+  p = jouer('trio', ['Ana', 'Bob', 'Cléo'], { cible: 2 }, [trio([7], [], []), { ...trio([], [], []), gagnant: 'a' }]);
+  assert.deepEqual([M.etat(p).finie, M.etat(p).gagnants[0].nom, p.brouillon], [true, 'Ana', null], 'le gagnant peut aussi être désigné directement');
+});
+test('Trio par équipes : on joue avec la personne d’en face, et les trios se mettent en commun', () => {
+  const noms = (p) => M.equipesTrio(p).map((q) => q.map((j) => j.nom).join('+'));
+  const r = { equipes: true };
+  assert.deepEqual(noms(P.creer('trio', table('A', 'B', 'C', 'D'), r)), ['A+C', 'B+D']);
+  assert.deepEqual(noms(P.creer('trio', table('A', 'B', 'C', 'D', 'E', 'F'), r)), ['A+D', 'B+E', 'C+F']);
+  assert.deepEqual(noms(P.creer('trio', table('A', 'B', 'C', 'D', 'E'), r)), ['A', 'B', 'C', 'D', 'E'], 'à cinq, pas d’équipes');
+  assert.deepEqual(noms(P.creer('trio', table('A', 'B', 'C', 'D'), {})), ['A', 'B', 'C', 'D']);
+  const p = jouer('trio', ['A', 'B', 'C', 'D'], r, [trio([1, 2], [3], [4], [])]);
+  assert.deepEqual(M.totaux(p), { a: 1, b: 0, c: 1, d: 0 });
+});
+
+/* ---------- Mölkky ---------- */
+
+const molkky = (noms, lancers, r = {}) => { const p = P.creer('molkky', table(...noms), r); for (const n of lancers) P.lancer(p, n); return p; };
+const scores = (p) => Object.values(M.totaux(p));
+
+test('Mölkky : 50 pile gagne, au-delà on retombe à 25', () => {
+  let p = molkky(['Ana', 'Bob'], [12, 1, 12, 1, 12, 1, 12, 1]);
+  assert.deepEqual(scores(p), [48, 4]); assert.equal(M.etat(p).finie, false); assert.equal(P.lanceur(p).nom, 'Ana');
+  P.lancer(p, 3); assert.deepEqual(scores(p), [25, 4], '48 + 3 : retour à 25'); assert.equal(M.deroule(p).etats.a.trop, true); assert.equal(M.classement(p)[0].dernier, 3);
+  P.annulerLancer(p); assert.deepEqual(scores(p), [48, 4]); assert.equal(P.lanceur(p).nom, 'Ana');
+  P.lancer(p, 2);
+  assert.deepEqual([scores(p), M.etat(p).finie, M.etat(p).gagnants[0].nom, p.brouillon, P.lanceur(p)], [[50, 4], true, 'Ana', null, null], 'la partie s’arrête sans attendre la fin du tour');
+  P.annulerLancer(p); assert.deepEqual([scores(p), M.etat(p).finie, P.lanceur(p).nom], [[48, 4], false, 'Ana'], 'un dernier lancer mal tapé se rattrape');
+});
+test('Mölkky : trois ratés de suite éliminent, la dernière personne debout gagne', () => {
+  const p = molkky(['Ana', 'Bob', 'Cléo'], [0, 5, 7, 0, 0, 0, 0, 0, 3]);
+  assert.deepEqual(M.deroule(p).etats.a, { score: 0, rates: 3, elimine: true, trop: false, dernier: 0 });
+  assert.equal(M.classement(p)[2].nom, 'Ana'); assert.equal(M.classement(p)[2].dernier, 0);
+  assert.equal(M.deroule(p).etats.b.rates, 2); assert.equal(P.lanceur(p).nom, 'Bob', 'Ana ne lance plus');
+  P.lancer(p, 4); assert.equal(M.deroule(p).etats.b.rates, 0, 'un lancer réussi efface les ratés');
+  assert.equal(P.lanceur(p).nom, 'Cléo'); P.lancer(p, 0); assert.equal(P.lanceur(p).nom, 'Bob', 'tour bouclé à deux');
+  P.lancer(p, 0); P.lancer(p, 0); P.lancer(p, 0); P.lancer(p, 0);
+  assert.deepEqual([M.etat(p).finie, M.etat(p).gagnants.map((x) => x.nom), scores(p)], [true, ['Bob'], [0, 9, 10]], 'Cléo a plus de points, mais elle est éliminée');
+  assert.deepEqual(M.classement(p).map((x) => [x.nom, x.rang, x.elimine]), [['Bob', 1, false], ['Cléo', 2, true], ['Ana', 3, true]]);
+});
+test('Mölkky : en option, trois ratés remettent à zéro', () => {
+  const p = molkky(['Ana', 'Bob'], [9, 1, 0, 1, 0, 1, 0, 1, 6], { rates: 'zero' });
+  assert.deepEqual(M.deroule(p).etats.a, { score: 6, rates: 0, elimine: false, trop: false, dernier: 6 });
+});
+test('Mölkky : passer son tour, arriver, partir, revenir', () => {
+  const p = molkky(['Ana', 'Bob', 'Cléo'], [1]);
+  p.brouillon.actif = 'c'; P.lancer(p, 3); // Bob est parti chercher à boire
+  assert.equal(P.lanceur(p).nom, 'Bob'); assert.equal(p.manches.length, 0);
+  P.lancer(p, 2); assert.deepEqual([p.manches.length, p.manches[0].file, P.lanceur(p).nom], [1, ['a', 'c', 'b'], 'Ana']);
+  P.annulerLancer(p); assert.deepEqual([p.manches.length, P.lanceur(p).nom, scores(p)], [0, 'Bob', [1, 0, 3]]); P.lancer(p, 2);
+  P.lancer(p, 10); P.retirer(p, 'b'); P.accorder(p); assert.equal(P.lanceur(p).nom, 'Cléo'); P.lancer(p, 4);
+  assert.deepEqual([p.manches.length, P.lanceur(p).nom, M.totaux(p)], [2, 'Ana', { a: 11, c: 7 }]);
+  P.ajouter(p.joueurs, 'bob', 12, p.partis); P.accorder(p); assert.deepEqual(M.totaux(p), { a: 11, c: 7, b: 2 });
+  P.retirer(p, 'b'); P.accorder(p); P.annulerLancer(p); assert.deepEqual([P.lanceur(p).nom, M.totaux(p)], ['Cléo', { a: 11, c: 3 }]);
+});
+test('Mölkky : corriger un vieux lancer peut finir la partie, ou la rouvrir', () => {
+  const p = molkky(['Ana', 'Bob'], [12, 1, 12, 1, 12, 1, 11, 1, 1, 1]); assert.deepEqual(scores(p), [48, 5]);
+  P.corriger(p, 0); p.correction.saisies.a.n = 2; P.enregistrerCorrection(p); assert.deepEqual(scores(p), [38, 5]); assert.equal(P.lanceur(p).nom, 'Ana');
+  P.lancer(p, 12); assert.equal(M.etat(p).finie, true); assert.equal(p.brouillon, null);
+  P.corriger(p, 0); p.correction.saisies.a.n = 3; P.enregistrerCorrection(p);
+  assert.deepEqual([scores(p), M.etat(p).finie, P.lanceur(p).nom], [[25, 5], false, 'Ana'], '51 : retour à 25, la partie continue');
+  const q = molkky(['Ana', 'Bob'], [12, 1, 12, 1, 12, 1, 12, 1, 1, 1, 0, 5]);
+  P.corriger(q, 3); q.correction.saisies.b.n = 9; P.enregistrerCorrection(q); assert.deepEqual(scores(q), [49, 18]);
+  P.corriger(q, 4); q.correction.saisies.a.n = 2; P.enregistrerCorrection(q);
+  assert.deepEqual([M.etat(q).finie, scores(q), q.brouillon], [true, [50, 12], null], 'ce qui suit la victoire ne compte plus');
+});
+test('Mölkky : finir plus tôt garde les lancers du tour en cours, et les rend si on reprend', () => {
+  const p = molkky(['Ana', 'Bob', 'Cléo'], [5, 6, 7, 8]);
+  P.arreter(p); assert.deepEqual([M.etat(p).finie, M.etat(p).gagnants[0].nom, scores(p), p.manches.length], [true, 'Ana', [13, 6, 7], 2]);
+  P.reprendre(p); assert.deepEqual([M.etat(p).finie, P.lanceur(p).nom, p.manches.length, scores(p)], [false, 'Bob', 1, [13, 6, 7]]);
+});
+
+test('Corriger une manche pendant l’absence d’un joueur ne lui retire pas ses points', () => {
+  const p = jouer('six', ['Ana', 'Bob', 'Cléo'], {}, [six(10, 3, 7)]);
+  P.retirer(p, 'b'); P.accorder(p);
+  P.corriger(p, 0); p.correction.saisies.a.tetes = 12; P.enregistrerCorrection(p);
+  P.ajouter(p.joueurs, 'Bob', 10, p.partis); P.accorder(p);
+  assert.deepEqual(M.totaux(p), { a: 12, c: 7, b: 3 });
+});
+
 /* ---------- Seconde implémentation, pour recouper ---------- */
 
 test('Recoupement : 20 000 manches au hasard par jeu, calculées autrement', () => {
@@ -333,5 +506,40 @@ test('Recoupement : 20 000 manches au hasard par jeu, calculées autrement', () 
     for (const v of n2) u += v === '13b' ? 13 : v; if (m2.includes('÷2')) u = (u - (u % 2)) / 2; for (const v of [2, 4, 6, 8, 10]) if (m2.includes('−' + v)) u -= v;
     if (u < 0) u = 0; if (n2.length === 7) u += 15; else if (n2.includes(0)) u = 0;
     assert.equal(ve(n2, m2), u);
+  }
+});
+
+test('Recoupement : 20 000 manches de Skyjo et du Roi des Nains, 3 000 parties de Mölkky, calculées autrement', () => {
+  let g = 7; const h = (n) => { g = (g * 1103515245 + 12345) % 2147483648; return Math.floor((g / 2147483648) * n); };
+  const ids = 'abcdefgh';
+  for (let k = 0; k < 20000; k++) {
+    // Skyjo : on trie les scores pour savoir si celui qui a fini est seul premier
+    const nb = 2 + h(7), c = M.cartesSkyjo({ version: k % 2 ? 'extension' : 'base' }), qui = h(nb), joueurs = table(...Array(nb).fill('x'));
+    const mains = Array.from({ length: nb }, () => Array.from({ length: 1 + h(12) }, () => c[h(c.length)]));
+    const brut = mains.map((m) => { let t = 0; for (const v of m) t += v === 'etoile' ? 20 : parseInt(v, 10); return t; });
+    const tri = [...brut].sort((a, b) => a - b), seul = brut[qui] === tri[0] && tri[1] !== tri[0];
+    const attendu = brut.map((v, i) => (i === qui && !seul && v > 0 ? v + v : v));
+    assert.deepEqual(Object.values(M.pointsManche({ jeu: 'skyjo', joueurs, reglages: {}, manches: [] }, skyjo(ids[qui], ...mains))), attendu);
+    // Le Roi des Nains : on additionne carte par carte
+    const o = Object.keys(M.OBJETS_NAINS), a = o[h(13)], b = o[h(13)], va = h(21) - 10, vb = h(21) - 10, na = h(9), n2 = h(9), sp = h(7) - 3; let t = sp;
+    for (let i = 0; i < na; i++) t += va; if (b !== a) for (let i = 0; i < n2; i++) t += vb;
+    assert.equal(M.scoreNains({ n: b === a ? { [a]: na } : { [a]: na, [b]: n2 }, carte: sp, force: null }, b === a ? [[a, va]] : [[a, va], [b, vb]]).total, t);
+  }
+  for (let k = 0; k < 3000; k++) {
+    // Mölkky : chaque joueur tient sa propre ligne, comme sur une feuille de papier
+    const nb = 2 + h(4), noms = Array.from({ length: nb }, (_, i) => 'N' + i), p = P.creer('molkky', table(...noms), k % 3 ? {} : { rates: 'zero' });
+    const sc = Array(nb).fill(0), rt = Array(nb).fill(0), out = Array(nb).fill(false); let i = 0, gagne = -1, garde = 0;
+    while (gagne < 0 && garde++ < 600) {
+      while (out[i]) i = (i + 1) % nb;
+      assert.equal(P.lanceur(p).id, ids[i]);
+      const n = h(3) ? 1 + h(12) : 0; P.lancer(p, n);
+      if (n === 0) { rt[i]++; if (rt[i] === 3) { rt[i] = 0; if (k % 3) out[i] = true; else sc[i] = 0; } } else { rt[i] = 0; sc[i] = sc[i] + n > 50 ? 25 : sc[i] + n; }
+      if (sc[i] === 50) gagne = i; else if (out.filter((x) => !x).length === 1) gagne = out.indexOf(false);
+      assert.deepEqual(scores(p), sc); assert.equal(M.etat(p).finie, gagne >= 0);
+      i = (i + 1) % nb;
+    }
+    if (gagne >= 0) assert.deepEqual(M.etat(p).gagnants.map((x) => x.id), [ids[gagne]]);
+    // tout annuler ramène au premier lancer, sans rien laisser
+    if (k % 50 === 0) { for (let n = 0; n < garde; n++) P.annulerLancer(p); assert.deepEqual([scores(p), P.lanceur(p).id, p.manches.length], [Array(nb).fill(0), 'a', 0]); }
   }
 });

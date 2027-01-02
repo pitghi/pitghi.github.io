@@ -53,6 +53,13 @@ export const nb = (n) => (n < 0 ? `−${-n}` : `${n}`);
 export const plus = (n) => (n > 0 ? `+${n}` : nb(n));
 export const s = (n, mot, pluriel = mot + 's') => `${nb(n)} ${Math.abs(n) > 1 ? pluriel : mot}`;
 
+// Le mot de chaque jeu pour une manche : « la donne », « le tour ».
+const MOTS = { nains: ['donne', 'la', 'cette'], molkky: ['tour', 'le', 'ce'] }, MANCHE = ['manche', 'la', 'cette'];
+export const mot = (jeu) => (MOTS[jeu] || MANCHE)[0];
+export const leMot = (jeu) => { const [m, le] = MOTS[jeu] || MANCHE; return `${le} ${m}`; };
+export const ceMot = (jeu) => { const [m, , ce] = MOTS[jeu] || MANCHE; return `${ce} ${m}`; };
+export const Maj = (t) => t[0].toUpperCase() + t.slice(1);
+
 /* ---------- Petites pièces ---------- */
 
 const Trait = ({ d, k }) => html`<svg class=${k || 'icone'} viewBox="0 0 22 22" aria-hidden="true" focusable="false"><path d=${d} /></svg>`;

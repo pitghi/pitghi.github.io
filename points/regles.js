@@ -1,5 +1,7 @@
 // Les règles, résumées pour être consultées en pleine partie. Elles suivent les réglages choisis.
-// Un bloc : 'texte' | { n: [étapes] } | { t: [[quoi, combien]] } (points) | { c: [[nom, effet]] } (cartes)
+// Un bloc : 'texte' | { n: [étapes] } | { t: [[quoi, combien]] } (points) | { c: [[nom, effet]] } (cartes) | { q: [rangées de quilles] }
+import { NUMEROS_TRIO, liesTrio } from './moteur.js';
+import { RANGS_MOLKKY } from './decors.js';
 
 const skull = (r) => {
   const ext = r.version === 'extension', rascal = r.comptage === 'rascal';
@@ -161,5 +163,95 @@ const veng = (r) => {
   ];
 };
 
-const TEXTES = { skull, uno, six, flip, veng };
+const skyjo = (r) => [
+  { titre: 'Le but', corps: [`Finis chaque manche avec le moins de points possible. Dès que quelqu’un atteint ${r.cible} points, la partie s’arrête et le plus petit total gagne.`] },
+  { titre: 'La mise en place', corps: [{ n: [
+    'Distribue 12 cartes à chacun. Pose les tiennes face cachée, en quatre colonnes de trois, sans les regarder.',
+    'Le reste forme la pioche. Retourne sa première carte : elle commence la défausse.',
+    'Chacun retourne deux de ses cartes. La plus grosse somme commence.',
+  ] }] },
+  { titre: 'Ton tour', corps: ['Prends une carte, au choix :', { c: [
+    ['Sur la défausse', 'Échange-la tout de suite avec une des tiennes, cachée ou visible.'],
+    ['Dans la pioche', 'Regarde-la. Échange-la avec une des tiennes, ou défausse-la et retourne une de tes cartes cachées.'],
+  ] }, 'La carte que tu remplaces part sur la défausse, face visible.', 'Trois cartes identiques dans une colonne ? Toute la colonne part à la défausse.'] },
+  { titre: 'La fin de la manche', corps: [{ n: [
+    'Quelqu’un a retourné toutes ses cartes : les autres jouent encore un tour chacun.',
+    'Tout le monde retourne ses dernières cartes. Une colonne de trois cartes identiques part encore.',
+    'Additionne les cartes qui te restent. Un total négatif fait baisser ton score.',
+  ] }] },
+  { titre: 'Les points doublés', corps: ['La personne qui a fini en premier doit avoir le plus petit total, et être seule à l’avoir. Sinon, ses points de la manche sont doublés. Un total nul ou négatif ne double jamais.', 'Exemple : elle a 10 points, les autres en ont 24 et 10. Elle en marque 20.'] },
+  ...(r.version === 'extension' ? [{ titre: 'L’extension', corps: ['Mélange ses 14 cartes avec toutes les autres.', { c: [
+    ['Le 13', 'Il y en a dix. Quand tu en retournes un, regarde en secret une de tes cartes cachées.'],
+    ['Le −4', 'Il n’y en a qu’un, et c’est la meilleure carte du jeu.'],
+    ['L’Étoile', 'Il y en a trois. Elle remplace la valeur de ton choix pour compléter une colonne, qui part à la défausse. S’il t’en reste une à la fin, elle te coûte 20 points.'],
+  ] }, 'Deux Étoiles dans la même colonne : la règle publiée n’en parle pas. Décidez-le avant de commencer.'] }] : []),
+  { titre: 'Égalité à la fin', corps: ['Le livret n’en parle pas : la victoire se partage.'] },
+];
+
+const nains = (r) => [
+  { titre: 'Le but', corps: [`Chaque donne a sa quête, qui dit ce qui rapporte et ce qui coûte. Après ${r.cible > 1 ? `${r.cible} donnes` : 'la donne'}, le plus gros total gagne, même s’il est négatif.`] },
+  { titre: 'La mise en place', corps: [{ n: [
+    'Sépare les 39 cartes de base et les 14 cartes spéciales, puis mélange les deux paquets.',
+    `Prends ${r.cible > 1 ? `${r.cible} quêtes` : 'une quête'} au hasard parmi les 20. Pour une première partie, laisse de côté les tuiles marquées d’une étoile : ce sont les plus complexes.`,
+    'À 3 joueurs, laisse le 2 Nain dans la boîte.',
+  ] }] },
+  { titre: 'Une donne', corps: [{ n: [
+    'La personne qui distribue pioche une carte spéciale, la lit à voix haute, puis la mélange aux cartes de base.',
+    'Elle distribue toutes les cartes : 13 chacun à trois, 10 à quatre, 8 à cinq.',
+    'Qui a le 5 Chevalier le montre, pioche la première quête et choisit une de ses deux faces.',
+    'Qui a le 5 Gobelin le montre et pose la première carte, celle de son choix.',
+    'Joue la couleur demandée si tu en as. Sinon, joue ce que tu veux.',
+    'La plus forte carte de la couleur demandée gagne le pli, et la personne qui l’a jouée entame le suivant.',
+  ] }, 'Rien n’oblige à monter, et il n’y a pas d’atout.', 'Qui a gagné le 5 Nain distribue la donne suivante. La toute première fois, c’est la personne à qui appartient le jeu.'] },
+  { titre: 'L’ordre des cartes', corps: ['As, Roi, Dame, Valet, 11, 10, 9, et ainsi de suite jusqu’au 1. Les 11 et les 1 sont des cartes spéciales.'] },
+  { titre: 'Les points', corps: [
+    'Seuls comptent les cartes et les plis que tu as gagnés, jamais ceux que tu avais en main.',
+    'Une carte spéciale de couleur compte comme les autres, et son texte peut donner des points en plus. Une carte Magie, avec son étoile dorée, n’a plus ni couleur ni valeur à ce moment-là.',
+    'Exemple : la quête donne 3 points par Roi et en retire 3 par Dame. Tu as gagné deux Rois, une Dame et le Porte-étendard, qui vaut 3 points. Tu marques 6.'] },
+  { titre: 'Quelques quêtes', corps: [{ t: [
+    ['Victoire des Chevaliers sur les Nains', '+1 par Chevalier, −1 par Nain'],
+    ['Isolez les Rois', '+3 par Roi, −3 par Dame'],
+    ['De trois quarts', '+4 par 3 et par 4'],
+    ['Déroute des Gobelins', '−1 par Gobelin'],
+    ['Sacrifiez l’arrière-garde', '−2 pour chacun des 4 derniers plis'],
+    ['La loi des séries', '+2 par pli de ta plus longue série'],
+  ] }, 'Une couronne et un crayon sur la tuile ? Il est plus simple de noter les points au fil de la donne.'] },
+  { titre: 'Égalité à la fin', corps: ['Jouez une donne de plus, et recommencez jusqu’à ce qu’une seule personne soit en tête.'] },
+];
+
+const trio = (r) => {
+  const picante = r.mode === 'picante';
+  return [
+    { titre: 'Le but', corps: [`Un trio, c’est trois cartes du même numéro. ${picante ? 'Gagne deux trios liés' : 'Gagne trois trios'}, ou le trio de 7 : il suffit à lui seul.`] },
+    { titre: 'La mise en place', corps: [
+      ...(r.equipes ? ['Installe-toi en face de la personne qui joue avec toi. Distribue toutes les cartes : il n’y en a pas au centre.']
+        : [{ t: [['À 3 joueurs', '9 chacun, 9 au centre'], ['À 4 joueurs', '7 chacun, 8 au centre'], ['À 5 joueurs', '6 chacun, 6 au centre'], ['À 6 joueurs', '5 chacun, 6 au centre']] }, 'Les cartes du centre restent face cachée.']),
+      'Range ta main du plus petit au plus grand numéro, sans la montrer.',
+      'La dernière personne à avoir mangé de l’avocat commence.'] },
+    { titre: 'Ton tour', corps: ['Dévoile les cartes une par une. À chaque fois, choisis :', { c: [
+      ...(r.equipes ? [] : [['Au centre', 'Retourne la carte que tu veux.']]),
+      ['Dans une main', 'Demande à quelqu’un son plus petit ou son plus grand numéro, ou montre le tien. Jamais une carte du milieu de la main.'],
+    ] }, 'Deux numéros différents : ton tour s’arrête tout de suite, et les cartes retournent à leur place.', 'Trois numéros identiques : tu gagnes le trio. Pose-le devant toi, et c’est au suivant.', 'Tu peux répéter la même demande, par exemple deux fois le plus petit numéro de la même personne. Et sans carte en main, tu joues quand même.'] },
+    picante ? { titre: 'Les trios liés', corps: ['Deux trios sont liés quand leurs numéros, additionnés ou soustraits, font 7. C’est aussi écrit en bas de chaque carte.', { t: NUMEROS_TRIO.filter((n) => n !== 7).map((n) => [`Le ${n}`, `avec le ${liesTrio(n).join(' ou le ')}`]) }] }
+      : { titre: 'Le mode Picante', corps: ['Trois trios, c’est trop facile ? En Picante, il faut deux trios liés : leurs numéros, additionnés ou soustraits, font 7. Par exemple 2 et 5, ou 2 et 9.'] },
+    { titre: 'Par équipes', corps: ['À 4 ou à 6 joueurs, par équipes de deux assises face à face. Toutes les cartes sont distribuées.', { n: [
+      'Une fois ta main rangée, échange si tu veux une carte avec l’autre membre de ton équipe, en secret et en même temps.',
+      'À chaque trio gagné, les équipes adverses peuvent refaire un échange.',
+      'Les trios d’une équipe se mettent en commun.',
+    ] }, 'Pas d’autre signe entre vous : ni clin d’œil, ni coup de pied sous la table.'] },
+    { titre: 'Toute la soirée', corps: [`Chaque manche gagnée compte un point. ${r.cible ? `La partie s’arrête à ${r.cible} manches gagnées.` : 'Vous vous arrêtez quand vous voulez.'}`] },
+  ];
+};
+
+const molkky = (r) => [
+  { titre: 'Le but', corps: ['Arrive en premier à 50 points pile, seul ou en équipe.'] },
+  { titre: 'La mise en place', corps: ['Serre les douze quilles, leur numéro tourné vers toi.', { q: RANGS_MOLKKY }, 'Lance depuis une ligne tracée à 3 mètres et demi.'] },
+  { titre: 'Les points', corps: [{ t: [['Une seule quille tombée', 'Son numéro'], ['Plusieurs quilles tombées', 'Leur nombre'], ['Tu dépasses 50', 'Retour à 25']] }, 'Exemple : le 12 tout seul vaut 12 points, trois quilles ensemble en valent 3.'] },
+  { titre: 'Après le lancer', corps: ['Relève chaque quille à l’endroit exact où elle s’est arrêtée, son numéro vers la ligne. Elles s’éparpillent donc peu à peu.'] },
+  { titre: 'Tombée ou pas ?', corps: ['Une quille doit être couchée par terre. Si elle s’appuie sur une autre quille, sur le bâton ou sur une souche, elle ne compte pas. Si elle s’appuie sur un banc ou une bordure, elle compte.'] },
+  { titre: 'Trois ratés de suite', corps: [r.rates === 'zero' ? 'Dans cette partie, tu retombes à zéro et tu continues. Dans la règle officielle, tu es éliminé.' : 'Tu es éliminé. S’il ne reste qu’une personne en jeu, elle gagne.'] },
+  { titre: 'En équipes', corps: ['Une équipe a un seul score. Un match se joue souvent en deux manches gagnantes. À une manche partout, l’équipe qui a marqué le plus de points sur les deux commence la troisième.'] },
+];
+
+const TEXTES = { skull, uno, six, flip, veng, skyjo, nains, trio, molkky };
 export const regles = (jeu, reglages) => TEXTES[jeu](reglages);

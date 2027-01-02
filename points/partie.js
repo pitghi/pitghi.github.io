@@ -1,11 +1,12 @@
 // Compteur de points : le déroulé d'une partie (joueurs, manches, corrections) et la sauvegarde.
 // Pas d'affichage ici non plus.
-import { JEUX, saisieVide, cartesSkull, estSaisi, etat } from './moteur.js';
+import { JEUX, saisieVide, cartesSkull, estSaisi, etat, deroule } from './moteur.js';
 
 export const CLE = 'gabin.points.1';
 export const NOM_MAX = 16;
 
-export const initial = () => ({ v: 1, table: [], noms: [], reglages: {}, parties: {} });
+// `facons` : la façon de noter préférée dans les jeux qui en proposent deux.
+export const initial = () => ({ v: 1, table: [], noms: [], reglages: {}, facons: {}, parties: {} });
 
 // Une sauvegarde illisible ou d'un autre format ne doit jamais bloquer l'app : on repart de zéro.
 export function lire(texte) {
@@ -16,7 +17,7 @@ export function lire(texte) {
     for (const [jeu, p] of Object.entries(s.parties || {})) {
       if (JEUX[jeu] && p && Array.isArray(p.joueurs) && Array.isArray(p.manches) && p.joueurs.length) parties[jeu] = { ...p, reglages: { ...JEUX[jeu].defaut, ...p.reglages } };
     }
-    return { ...initial(), ...s, reglages: s.reglages || {}, parties };
+    return { ...initial(), ...s, reglages: s.reglages || {}, facons: s.facons || {}, parties };
   } catch { return initial(); }
 }
 
@@ -74,7 +75,9 @@ export function brouillonNeuf(p) {
   const b = { actif: p.joueurs[0].id, saisies: {} };
   for (const j of p.joueurs) b.saisies[j.id] = saisieVide(p.jeu);
   if (p.jeu === 'skull') { b.phase = 'paris'; b.cartes = cartesSkull(p, p.manches.length); }
-  if (p.jeu === 'uno') b.gagnant = null;
+  if (p.jeu === 'nains') { b.phase = 'tuile'; b.tuile = []; }
+  if (p.jeu === 'molkky') b.file = [];
+  if (['uno', 'skyjo', 'trio'].includes(p.jeu)) b.gagnant = null;
   return b;
 }
 
@@ -82,7 +85,7 @@ export function brouillonNeuf(p) {
 export function entamee(p) {
   const b = p.brouillon;
   if (!b) return false;
-  if (b.gagnant != null) return true;
+  if (b.gagnant != null || (b.tuile && b.tuile.length)) return true;
   return Object.values(b.saisies).some((s) => JSON.stringify(s) !== JSON.stringify(saisieVide(p.jeu)));
 }
 
@@ -105,8 +108,7 @@ export function prochain(p, m, id, fait = (j) => estSaisi(p, m, j.id)) {
 const garder = (p, b) => {
   const m = { saisies: {} };
   for (const j of p.joueurs) if (b.saisies[j.id]) m.saisies[j.id] = b.saisies[j.id];
-  if (p.jeu === 'skull') m.cartes = b.cartes;
-  if (p.jeu === 'uno') m.gagnant = b.gagnant;
+  for (const k of ['cartes', 'gagnant', 'tuile', 'file']) if (b[k] !== undefined) m[k] = b[k];
   return m;
 };
 
@@ -123,15 +125,21 @@ export function corriger(p, index) {
 }
 
 const remettre = (p) => {
+  if (p.jeu === 'molkky') return boucler(p);
   const finie = etat(p).finie;
   if (finie) { if (!entamee(p)) p.brouillon = null; } else if (!p.brouillon) p.brouillon = brouillonNeuf(p);
   // La manche en cours n'a pas commencé : son numéro a pu changer, donc ses cartes aussi.
   if (p.brouillon && !entamee(p)) p.brouillon = brouillonNeuf(p);
+  return undefined;
 };
 
 export function enregistrerCorrection(p) {
-  const c = p.correction, m = garder(p, c);
-  for (const id in m.saisies) if (!estSaisi(p, c, id) && !p.manches[c.index].saisies[id]) delete m.saisies[id];
+  const c = p.correction, m = garder(p, c), avant = p.manches[c.index].saisies;
+  for (const id in m.saisies) if (!estSaisi(p, c, id) && !avant[id]) delete m.saisies[id];
+  // Les points d'un joueur parti restent dans la manche : il les retrouve s'il revient.
+  for (const id in avant) if (!p.joueurs.some((j) => j.id === id)) m.saisies[id] = avant[id];
+  // Mölkky : un lancer ajouté après coup se range à la fin du tour.
+  if (m.file) for (const j of p.joueurs) if (m.saisies[j.id] && m.saisies[j.id].n != null && !m.file.includes(j.id)) m.file.push(j.id);
   p.manches[c.index] = m;
   p.correction = null;
   remettre(p);
@@ -161,4 +169,79 @@ export function retirer(p, id) {
   const j = p.joueurs.find((x) => x.id === id);
   p.joueurs = p.joueurs.filter((x) => x.id !== id);
   if (j) p.partis = [...(p.partis || []).filter((x) => x.id !== id), j];
+}
+
+/* ---------- Mölkky : un lancer à la fois ---------- */
+
+// Qui lance ? La personne désignée, sinon la première qui n'a pas lancé dans ce tour. null : le tour est bouclé.
+export function lanceur(p) {
+  const b = p.brouillon, { etats, gagnant } = deroule(p);
+  if (!b || gagnant != null) return null;
+  const attend = (j) => !etats[j.id].elimine && b.saisies[j.id].n == null;
+  return p.joueurs.find((j) => j.id === b.actif && attend(j)) || p.joueurs.find(attend) || null;
+}
+
+// Le tour se ferme tout seul quand tout le monde a lancé, et la partie dès que quelqu'un gagne.
+function boucler(p) {
+  const { finie } = etat(p);
+  if (p.brouillon && !finie && lanceur(p)) return;
+  if (p.brouillon && entamee(p)) p.manches.push(garder(p, p.brouillon));
+  p.brouillon = null;
+  if (!finie) p.brouillon = brouillonNeuf(p);
+}
+
+export function lancer(p, n) {
+  const j = lanceur(p), b = p.brouillon;
+  if (!j) return;
+  b.saisies[j.id].n = n;
+  b.file.push(j.id);
+  // On continue dans l'ordre de la table : qui a laissé passer son tour est rappelé à la fin.
+  const i = p.joueurs.indexOf(j), { etats } = deroule(p);
+  const x = [...p.joueurs.slice(i + 1), ...p.joueurs.slice(0, i)].find((y) => !etats[y.id].elimine && b.saisies[y.id].n == null);
+  if (x) b.actif = x.id;
+  boucler(p);
+}
+
+// Le dernier lancer noté, pour le rappeler à l'écran : { joueur, n } ou null.
+export function dernierLancer(p) {
+  for (const m of [p.brouillon, ...[...p.manches].reverse()]) {
+    for (const id of m ? [...m.file].reverse() : []) { const joueur = p.joueurs.find((j) => j.id === id); if (joueur) return { joueur, n: m.saisies[id].n }; }
+  }
+  return null;
+}
+
+// Annule le dernier lancer, même s'il a fini le tour ou la partie.
+export function annulerLancer(p) {
+  for (;;) {
+    if (!p.brouillon || !p.brouillon.file.length) {
+      if (!p.manches.length) break;
+      p.brouillon = { ...p.manches.pop(), actif: p.joueurs[0].id };
+      for (const j of p.joueurs) p.brouillon.saisies[j.id] ||= saisieVide('molkky');
+    }
+    const id = p.brouillon.file.pop();
+    if (id == null || !p.joueurs.some((j) => j.id === id)) continue; // un joueur parti depuis
+    p.brouillon.saisies[id].n = null;
+    p.brouillon.actif = id;
+    break;
+  }
+  p.arretee = false;
+}
+
+/* ---------- Finir plus tôt ---------- */
+
+export function arreter(p) {
+  // Au Mölkky, les lancers du tour en cours comptent déjà dans les scores.
+  if (p.jeu === 'molkky' && p.brouillon && entamee(p)) p.manches.push(garder(p, p.brouillon));
+  p.arretee = true;
+  p.brouillon = null;
+}
+
+export function reprendre(p) {
+  p.arretee = false;
+  if (p.jeu === 'molkky' && p.manches.length && !p.brouillon) {
+    // Le dernier tour n'était pas fini : ceux qui attendaient leur lancer le retrouvent.
+    p.brouillon = { ...p.manches.pop(), actif: p.joueurs[0].id };
+  }
+  accorder(p);
+  p.brouillon ||= brouillonNeuf(p);
 }
