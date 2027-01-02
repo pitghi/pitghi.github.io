@@ -1,7 +1,9 @@
 // Compteur de points : le calcul, et rien d'autre.
 // Aucun affichage ici, aucune dépendance : ce fichier peut passer tel quel dans une app.
 //
-// Une partie : { jeu, joueurs: [{ id, nom }], reglages, manches: [{ cartes?, gagnant?, saisies: { [id]: saisie } }], sup, arretee }
+// Une partie : { jeu, joueurs: [{ id, nom }], reglages, manches: [{ saisies: { [id]: saisie }, … }], sup, arretee }
+// Une manche garde aussi, selon le jeu : `cartes` (Skull King), `gagnant` (qui a fini : Uno, Skyjo ; qui a gagné : Trio),
+// `tuile` (la quête du Roi des Nains) ou `file` (l'ordre des lancers au Mölkky, où une manche est un tour de table).
 // Une saisie garde ce qui a été touché (cartes, plis, têtes), jamais les points :
 // tout est recalculé, donc corriger une vieille manche ou un réglage suffit.
 // `force` est un score tapé à la main : il remplace le calcul.
@@ -127,7 +129,101 @@ export function scoreVeng(s, r) {
   return { numeros, moitie, moins, flip7, zero, offert, saute: !!s.saute, total: s.force ?? t, force: s.force != null };
 }
 
-/* ---------- Les cinq jeux ---------- */
+/* ---------- Skyjo ---------- */
+
+const suite = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => String(a + i));
+export const cartesSkyjo = (r) => (extension(r) ? ['-4', ...suite(-2, 13), 'etoile'] : suite(-2, 12));
+export const valeurSkyjo = (c) => (c === 'etoile' ? 20 : +c); // une Étoile encore devant soi coûte 20 points
+export const GRILLE_SKYJO = 12;
+
+export function scoreSkyjo(s) {
+  const cartes = somme(s.c.map(valeurSkyjo));
+  return { cartes, nb: s.c.length, total: s.force ?? cartes, force: s.force != null };
+}
+
+// Qui termine la manche sans avoir, seul, le plus petit score double ses points, sauf s'ils sont nuls ou négatifs.
+export function doubleSkyjo(p, m) {
+  const de = (id) => (estSaisi(p, m, id) ? scoreSkyjo(m.saisies[id]).total : null), fini = de(m.gagnant);
+  return fini > 0 && p.joueurs.some(({ id }) => id !== m.gagnant && de(id) != null && de(id) <= fini);
+}
+
+/* ---------- Le Roi des Nains ---------- */
+
+// Cartes en main, donc plis par donne : 13 à trois joueurs, 10 à quatre, 8 à cinq.
+export const plisNains = (n) => Math.floor(40 / Math.max(3, n));
+
+// Ce que les tuiles Quête font compter. `points` : la valeur la plus courante. `max` : ce qu'un joueur peut en avoir.
+// `en` : combien il y en a dans une donne, pour repérer un oubli. La carte spéciale peut en ajouter un par couleur.
+const couleur = { points: 1, max: () => 14, plus: 1 };
+export const OBJETS_NAINS = {
+  chevalier: { ...couleur, nom: 'Chevaliers', un: 'Chevalier', en: () => 13 },
+  nain: { ...couleur, nom: 'Nains', un: 'Nain', en: (n) => (n === 3 ? 12 : 13) }, // à trois, le 2 Nain reste dans la boîte
+  gobelin: { ...couleur, nom: 'Gobelins', un: 'Gobelin', en: () => 13 },
+  roi: { nom: 'Rois', un: 'Roi', points: 3, max: () => 3, en: () => 3 },
+  dame: { nom: 'Dames', un: 'Dame', points: 3, max: () => 3, en: () => 3 },
+  troisquatre: { nom: '3 et 4', un: '3 ou 4', points: 4, max: () => 6, en: () => 6 },
+  sixsept: { nom: '6 et 7', un: '6 ou 7', points: 4, max: () => 6, en: () => 6 },
+  carte: { nom: 'Autres cartes', court: 'Autres', un: 'carte de la quête', points: 1, max: () => 13 },
+  pli: { nom: 'Plis', un: 'pli', points: 1, max: plisNains, en: plisNains },
+  fin: { nom: '4 derniers plis', un: 'pli parmi les 4 derniers', points: 2, max: () => 4, en: () => 4 },
+  serie: { nom: 'Plis d’affilée', un: 'pli de ta plus longue série', points: 2, max: plisNains },
+  voisin: { nom: 'Plis du voisin', un: 'pli de ton voisin', points: 1, max: plisNains, en: plisNains },
+  objectif: { nom: 'Objectif', un: 'objectif réussi', points: 5, max: () => 1 },
+};
+export const LIGNES_TUILE = 2;
+
+// tuile : [[objet, points], …], ce qui est écrit sur la face choisie. `carte` : l'effet de la carte spéciale.
+export function scoreNains(s, tuile) {
+  const lignes = (tuile || []).map(([o, points]) => (s.n[o] || 0) * points);
+  return { lignes, carte: s.carte || 0, total: s.force ?? somme(lignes) + (s.carte || 0), force: s.force != null };
+}
+
+/* ---------- Trio ---------- */
+
+export const NUMEROS_TRIO = suite(1, 12).map(Number);
+// Deux trios sont liés quand leur somme ou leur différence fait 7.
+export const liesTrio = (a) => NUMEROS_TRIO.filter((b) => a !== b && (a + b === 7 || Math.abs(a - b) === 7));
+export const gagneTrio = (t, r) => t.includes(7) || (r.mode === 'picante' ? t.some((a) => liesTrio(a).some((b) => t.includes(b))) : t.length >= 3);
+
+// Par équipes de deux, à 4 ou à 6 : on joue avec la personne assise en face. Sinon, une équipe par personne.
+export function equipesTrio(p) {
+  const l = p.joueurs, moitie = l.length / 2;
+  return p.reglages.equipes && (moitie === 2 || moitie === 3) ? l.slice(0, moitie).map((j, i) => [j, l[i + moitie]]) : l.map((j) => [j]);
+}
+export const triosDe = (equipe, m) => equipe.flatMap(({ id }) => (m.saisies[id] ? m.saisies[id].t : []));
+
+// L'équipe qui gagne la manche : désignée à la main, ou déduite de ses trios. null tant que personne n'a gagné.
+export function vainqueurTrio(p, m) {
+  const l = equipesTrio(p);
+  return (m.gagnant != null ? l.find((q) => q.some((j) => j.id === m.gagnant)) : l.find((q) => gagneTrio(triosDe(q, m), p.reglages))) || null;
+}
+
+/* ---------- Mölkky ---------- */
+
+// On rejoue tous les lancers dans l'ordre, tour en cours compris. 50 pile gagne, au-delà on retombe à 25,
+// trois lancers ratés de suite éliminent (ou remettent à zéro, en option). Quand il ne reste qu'une personne, elle gagne.
+// Les lancers notés après la fin ne comptent pas : corriger un vieux lancer peut donc terminer la partie plus tôt.
+export function deroule(p) {
+  const etats = Object.fromEntries(p.joueurs.map((j) => [j.id, { score: 0, rates: 0, elimine: false, trop: false, dernier: null }])), lus = [];
+  let gagnant = null;
+  for (const m of p.brouillon ? [...p.manches, p.brouillon] : p.manches) {
+    const tour = {}; lus.push(tour);
+    for (const id of m.file) {
+      const x = etats[id], n = m.saisies[id] && m.saisies[id].n;
+      if (gagnant || !x || x.elimine || n == null) continue;
+      tour[id] = x.dernier = n;
+      x.trop = x.score + n > p.reglages.cible; // le dernier lancer a dépassé
+      if (n) { x.rates = 0; x.score = x.trop ? p.reglages.cible / 2 : x.score + n; }
+      else if (++x.rates === 3) { if (p.reglages.rates === 'zero') { x.score = 0; x.rates = 0; } else x.elimine = true; }
+      if (x.score === p.reglages.cible) gagnant = id;
+      const debout = p.joueurs.filter((j) => !etats[j.id].elimine);
+      if (!gagnant && debout.length === 1 && p.joueurs.length > 1) gagnant = debout[0].id;
+    }
+  }
+  return { etats, gagnant, lus };
+}
+
+/* ---------- Les jeux ---------- */
 
 const vide = {
   skull: () => ({ pari: null, plis: null, bonus: {}, rascal: 0, force: null }),
@@ -135,6 +231,10 @@ const vide = {
   six: () => ({ tetes: null }),
   flip: () => ({ n: [], m: [], saute: false, force: null }),
   veng: () => ({ n: [], m: [], saute: false, cible: null, force: null }),
+  skyjo: () => ({ c: [], force: null }),
+  nains: () => ({ n: {}, carte: 0, force: null }),
+  trio: () => ({ t: [] }),
+  molkky: () => ({ n: null }),
 };
 export const saisieVide = (jeu) => vide[jeu]();
 
@@ -147,10 +247,14 @@ export const JEUX = {
   six: { nom: '6 qui prend', min: 2, max: () => 10, defaut: { cible: 66 } },
   flip: { nom: 'Flip 7', min: 2, max: () => 18, defaut: { cible: 200 } },
   veng: { nom: 'Flip 7 Vengeance', min: 2, max: () => 18, defaut: { cible: 200, mode: 'normal' } },
+  skyjo: { nom: 'Skyjo', min: 2, max: () => 8, defaut: { version: 'base', cible: 100 } },
+  nains: { nom: 'Le Roi des Nains', min: 3, max: () => 5, defaut: { cible: 7 } }, // la cible est un nombre de donnes
+  trio: { nom: 'Trio', min: 3, max: () => 6, defaut: { mode: 'simple', equipes: false, cible: 0 } }, // en manches gagnées ; 0 : sans limite
+  molkky: { nom: 'Mölkky', min: 2, max: () => 12, defaut: { cible: 50, rates: 'elimine' } },
 };
 
-// Le plus petit total gagne au 6 qui prend, et au Uno quand chacun garde ses points.
-export const petitGagne = (p) => p.jeu === 'six' || (p.jeu === 'uno' && p.reglages.comptage === 'chacun');
+// Le plus petit total gagne au 6 qui prend, au Skyjo, et au Uno quand chacun garde ses points.
+export const petitGagne = (p) => p.jeu === 'six' || p.jeu === 'skyjo' || (p.jeu === 'uno' && p.reglages.comptage === 'chacun');
 
 // La saisie d'un joueur est-elle complète ?
 export function estSaisi(p, manche, id) {
@@ -161,15 +265,24 @@ export function estSaisi(p, manche, id) {
     const aCompter = p.reglages.comptage === 'chacun' ? id !== manche.gagnant : id === manche.gagnant;
     return !aCompter || (!!s && (s.force != null || s.pile.length > 0));
   }
+  if (p.jeu === 'trio') return vainqueurTrio(p, manche) != null; // la manche se gagne d'un coup, pour tout le monde
   if (!s) return false;
   if (p.jeu === 'skull') return s.force != null || (s.pari != null && s.plis != null);
   if (p.jeu === 'six') return s.tetes != null;
+  if (p.jeu === 'skyjo') return manche.gagnant != null && (s.force != null || s.c.length > 0);
+  if (p.jeu === 'nains') return s.force != null || (manche.tuile.length > 0 && manche.tuile.every(([o]) => s.n[o] != null));
+  if (p.jeu === 'molkky') return s.n != null;
   return s.force != null || s.saute || s.n.length + s.m.length > 0; // une carte bonus seule suffit pour s'arrêter
 }
 
 // Points d'une manche, joueur par joueur. Un joueur arrivé en cours de route vaut null (compté 0).
 export function pointsManche(p, manche) {
   const pts = {};
+  if (p.jeu === 'trio') {
+    const gagne = vainqueurTrio(p, manche) || [];
+    for (const j of p.joueurs) pts[j.id] = manche.saisies[j.id] ? +gagne.includes(j) : null;
+    return pts;
+  }
   for (const { id } of p.joueurs) {
     const s = manche.saisies[id];
     if (p.jeu === 'uno') {
@@ -181,8 +294,12 @@ export function pointsManche(p, manche) {
     else if (!estSaisi(p, manche, id)) pts[id] = null;
     else if (p.jeu === 'skull') pts[id] = scoreSkull(s, manche.cartes, p.reglages).total;
     else if (p.jeu === 'flip') pts[id] = scoreFlip(s).total;
-    else pts[id] = scoreVeng(s, p.reglages).total;
+    else if (p.jeu === 'veng') pts[id] = scoreVeng(s, p.reglages).total;
+    else if (p.jeu === 'skyjo') pts[id] = scoreSkyjo(s).total;
+    else if (p.jeu === 'nains') pts[id] = scoreNains(s, manche.tuile).total;
+    else pts[id] = s.n; // Mölkky : les quilles du lancer. Le score, lui, sort de `deroule`.
   }
+  if (p.jeu === 'skyjo' && doubleSkyjo(p, manche)) pts[manche.gagnant] *= 2;
   if (p.jeu === 'veng' && p.reglages.mode === 'sanspitie') {
     for (const { id } of p.joueurs) {
       const s = manche.saisies[id];
@@ -193,6 +310,7 @@ export function pointsManche(p, manche) {
 }
 
 export function totaux(p, jusqua = p.manches.length) {
+  if (p.jeu === 'molkky') { const { etats } = deroule(p); return Object.fromEntries(p.joueurs.map((j) => [j.id, etats[j.id].score])); }
   const t = Object.fromEntries(p.joueurs.map((j) => [j.id, 0]));
   for (const m of p.manches.slice(0, jusqua)) {
     const pts = pointsManche(p, m);
@@ -201,13 +319,13 @@ export function totaux(p, jusqua = p.manches.length) {
   return t;
 }
 
-// Classement : rang partagé en cas d'égalité (1, 2, 2, 4), ordre de la table conservé.
+// Classement : rang partagé en cas d'égalité (1, 2, 2, 4), ordre de la table conservé. Au Mölkky, les éliminés passent derrière.
 export function classement(p) {
-  const t = totaux(p), sens = petitGagne(p) ? 1 : -1;
+  const t = totaux(p), sens = petitGagne(p) ? 1 : -1, sortis = p.jeu === 'molkky' ? deroule(p).etats : {};
   const derniere = p.manches.length ? pointsManche(p, p.manches[p.manches.length - 1]) : {};
-  const l = p.joueurs.map((j, i) => ({ ...j, i, total: t[j.id], dernier: derniere[j.id] ?? null }))
-    .sort((a, b) => sens * (a.total - b.total) || a.i - b.i);
-  for (const [k, x] of l.entries()) x.rang = k && l[k - 1].total === x.total ? l[k - 1].rang : k + 1;
+  const l = p.joueurs.map((j, i) => ({ ...j, i, total: t[j.id], dernier: (sortis[j.id] ? sortis[j.id].dernier : derniere[j.id]) ?? null, elimine: !!(sortis[j.id] && sortis[j.id].elimine) }))
+    .sort((a, b) => a.elimine - b.elimine || sens * (a.total - b.total) || a.i - b.i);
+  for (const [k, x] of l.entries()) x.rang = k && l[k - 1].total === x.total && l[k - 1].elimine === x.elimine ? l[k - 1].rang : k + 1;
   return l;
 }
 
@@ -215,14 +333,19 @@ export function classement(p) {
 export function etat(p) {
   const l = classement(p), nb = p.manches.length;
   const premiers = l.filter((x) => x.rang === 1);
+  if (p.jeu === 'molkky') {
+    const { gagnant } = deroule(p), seul = l.filter((x) => x.id === gagnant);
+    return { finie: gagnant != null || !!p.arretee, gagnants: gagnant != null ? seul : premiers, egalite: gagnant == null && premiers.length > 1 };
+  }
   if (!nb) return { finie: false, gagnants: [], egalite: false };
   const egalite = premiers.length > 1;
   let finie;
   if (p.jeu === 'skull') finie = nb >= nbManchesSkull(p);
+  else if (p.jeu === 'trio') finie = p.reglages.cible > 0 && l.some((x) => x.total >= p.reglages.cible);
   else {
-    finie = l.some((x) => x.total >= p.reglages.cible);
-    // Flip 7 : à égalité en tête, on rejoue une manche pour départager.
-    if ((p.jeu === 'flip' || p.jeu === 'veng') && finie && egalite) return { finie: !!p.arretee, gagnants: premiers, egalite, departage: !p.arretee };
+    finie = p.jeu === 'nains' ? nb >= p.reglages.cible : l.some((x) => x.total >= p.reglages.cible);
+    // Flip 7 et Roi des Nains : à égalité en tête, on joue une manche de plus, jusqu'à ce qu'il n'y ait qu'un vainqueur.
+    if (['flip', 'veng', 'nains'].includes(p.jeu) && finie && egalite) return { finie: !!p.arretee, gagnants: premiers, egalite, departage: !p.arretee };
   }
   return { finie: finie || !!p.arretee, gagnants: premiers, egalite };
 }

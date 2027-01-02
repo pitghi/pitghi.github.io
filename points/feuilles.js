@@ -1,14 +1,14 @@
 // Les deux panneaux de préparation : qui joue, et avec quels réglages.
 import { html, useState, useRef, useLayoutEffect } from './preact-htm.js';
-import { JEUX } from './moteur.js';
+import { JEUX, equipesTrio } from './moteur.js';
 import { ajouter, renommer, retenir, retirer, accorder, cleNom, statut } from './partie.js';
-import { S, maj, reglages, Feuille, Clavier, Croix, Monter, liste } from './communs.js';
+import { S, maj, reglages, Feuille, Clavier, Croix, Monter, liste, mot as motDe } from './communs.js';
 
 // La partie en cours si elle existe, sinon la table préparée pour la prochaine.
 const partie = (jeu) => (statut(S.parties[jeu]) === 'encours' ? S.parties[jeu] : null);
 
 export function Joueurs({ jeu, fermer }) {
-  const p = partie(jeu), l = p ? p.joueurs : S.table, max = JEUX[jeu].max(p ? p.reglages : reglages(jeu)), min = JEUX[jeu].min;
+  const p = partie(jeu), l = p ? p.joueurs : S.table, r = p ? p.reglages : reglages(jeu), max = JEUX[jeu].max(r), min = JEUX[jeu].min;
   // Avant de partir, on accepte autant de prénoms que le jeu en permet avec son extension : elle se choisit juste après.
   const place = p ? max : JEUX[jeu].max({ version: 'extension' });
   const [texte, setTexte] = useState(''), [mot, setMot] = useState('');
@@ -38,6 +38,8 @@ export function Joueurs({ jeu, fermer }) {
       <${Nom} l=${l} j=${j} noter=${noter} dire=${setMot} />
       <button class="carre" aria-label=${`Retirer ${j.nom}`} disabled=${!!p && l.length <= min} onClick=${() => maj(() => { if (p) retirer(p, j.id); else l.splice(i, 1); if (p) accorder(p); S.table = (p ? p.joueurs : l).map((x) => ({ ...x })); })}><${Croix} /></button>
     </li>`)}</ul>
+    ${jeu === 'molkky' && html`<p class="note">On lance dans cet ordre. Une équipe se note comme une personne : « Les Rouges ».</p>`}
+    ${jeu === 'trio' && r.equipes && html`<p class="note">${l.length === 4 || l.length === 6 ? `Chacun joue avec la personne assise en face : ${equipesTrio({ joueurs: l, reglages: r }).map((q) => liste(q.map((j) => j.nom))).join(', ')}.` : 'Les équipes se jouent à 4 ou à 6. Sinon, c’est chacun pour soi.'}</p>`}
     ${p && html`<p class="note">Un joueur retiré retrouve ses points si tu remets son prénom.</p>`}
   <//>`;
 }
@@ -75,15 +77,30 @@ const REGLAGES = {
     { cle: 'mode', titre: 'Mode', choix: [['normal', 'Normal', 'un score de manche ne passe pas sous zéro'], ['sanspitie', 'Sans pitié', 'scores négatifs, et un Flip 7 peut retirer 15 points']] },
     cibles('Premier à', 200, 100, 200, 300),
   ],
+  skyjo: [
+    { cle: 'version', titre: 'Cartes', choix: [['base', 'Jeu de base', 'de −2 à 12'], ['extension', 'Avec l’extension', 'le 13, le −4 et les Étoiles en plus']] },
+    cibles('Fin de partie à', 100, 50, 100, 150),
+  ],
+  nains: [{ ...cibles('Nombre de donnes', 7, 3, 5, 7), max: 20 }], // vingt tuiles dans la boîte
+  trio: [
+    { cle: 'mode', titre: 'Pour gagner une manche', fige: true, choix: [['simple', 'Mode Simple', 'trois trios, ou le trio de 7'], ['picante', 'Mode Picante', 'deux trios liés, ou le trio de 7']] },
+    { cle: 'equipes', titre: 'Équipes', fige: true, choix: [[false, 'Chacun pour soi', 'de 3 à 6 joueurs'], [true, 'Par équipes de deux', 'à 4 ou 6 joueurs, avec la personne assise en face']] },
+    { cle: 'cible', titre: 'La partie s’arrête', choix: [[0, 'Quand vous voulez', 'on compte les manches gagnées'], [3, 'À 3 manches gagnées', ''], [5, 'À 5 manches gagnées', '']] },
+  ],
+  molkky: [{ cle: 'rates', titre: 'Trois lancers ratés de suite', choix: [['elimine', 'Éliminé', 'règle officielle'], ['zero', 'Retour à zéro', 'personne ne reste sur le banc, idéal avec des enfants']] }],
 };
 
 // Le résumé d'une ligne sous les joueurs, à l'écran de lancement.
 export const resume = (jeu, r) => ({
   skull: () => [{ classique: '10 manches', courte: 'Prêt au combat', eclair: 'Attaque éclair', paires: 'Pas d’impair', tourbillon: 'Tourbillon', barrage: 'Tir de barrage' }[r.format], r.comptage === 'rascal' ? 'décompte de Rascal' : r.bonusRates ? 'bonus gardés' : 'décompte classique'],
-  uno: () => [`Premier à ${r.cible}`, r.comptage === 'chacun' && 'chacun pour soi'],
-  six: () => [`Fin à ${r.cible} têtes`],
-  flip: () => [`Premier à ${r.cible}`],
-  veng: () => [`Premier à ${r.cible}`],
+  uno: () => [`premier à ${r.cible}`, r.comptage === 'chacun' && 'chacun pour soi'],
+  six: () => [`fin à ${r.cible} têtes`],
+  flip: () => [`premier à ${r.cible}`],
+  veng: () => [`premier à ${r.cible}`],
+  skyjo: () => [`fin à ${r.cible} points`],
+  nains: () => [r.cible > 1 ? `${r.cible} donnes` : 'une donne'],
+  trio: () => [r.equipes ? 'par équipes' : 'chacun pour soi', r.cible && `premier à ${r.cible} manches`],
+  molkky: () => [r.rates === 'zero' ? 'trois ratés, retour à zéro' : 'trois ratés, éliminé'],
 }[jeu]().filter(Boolean).join(', '));
 
 export function regler(jeu, cle, valeur) {
@@ -105,7 +122,7 @@ export function Reglages({ jeu, fermer }) {
         ${fige && html`<p class="note">À choisir avant la première manche.</p>`}
       </fieldset>`;
     })}
-    ${p && p.manches.length > 0 && html`<p class="note">Les manches déjà jouées sont recomptées avec ces réglages.</p>`}
-    ${libre && html`<${Clavier} titre="Objectif" valeur=${r.cible} min=${1} max=${9999} fermer=${() => setLibre(false)} faire=${(n) => regler(jeu, 'cible', n)} />`}
+    ${p && p.manches.length > 0 && jeu !== 'trio' && html`<p class="note">${jeu === 'molkky' ? 'Les lancers déjà notés sont recomptés avec ce réglage.' : `Les ${motDe(jeu)}s déjà jouées sont recomptées avec ces réglages.`}</p>`}
+    ${libre && html`<${Clavier} titre=${jeu === 'nains' ? 'Nombre de donnes' : 'Objectif'} valeur=${r.cible} min=${1} max=${REGLAGES[jeu].find((g) => g.libre).max || 9999} fermer=${() => setLibre(false)} faire=${(n) => regler(jeu, 'cible', n)} />`}
   <//>`;
 }

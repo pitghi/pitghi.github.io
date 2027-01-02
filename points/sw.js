@@ -1,11 +1,12 @@
 // Garde l'app entière sur le téléphone : elle s'ouvre d'un coup, et sans réseau.
 // À CHAQUE MISE EN LIGNE, VERSION doit changer, sinon les téléphones gardent l'ancienne.
-const VERSION = '804faeb139';
+const VERSION = 'eb38ea81e8';
 const FICHIERS = [
   'app.css',
   'app.js',
   'classement.js',
   'communs.js',
+  'decors.js',
   'dessins.js',
   'feuilles.js',
   'icones/points-180.png',
@@ -14,24 +15,33 @@ const FICHIERS = [
   'icones/points.svg',
   './',
   'manifest.webmanifest',
+  'molkky.js',
   'moteur.js',
+  'nains.js',
   'partie.js',
+  'pieces.js',
   'polices.css',
   'polices/alegreya-sans-500.woff2',
   'polices/alegreya-sans-700.woff2',
   'polices/alegreya-sans-800.woff2',
+  'polices/alfa-slab-one.woff2',
+  'polices/chango.woff2',
   'polices/figtree.woff2',
   'polices/luckiest-guy.woff2',
   'polices/nunito.woff2',
   'polices/outfit.woff2',
+  'polices/piedra.woff2',
   'polices/pirata-one.woff2',
   'polices/rubik-italique.woff2',
   'polices/rubik.woff2',
   'polices/shrikhand.woff2',
+  'polices/titan-one.woff2',
   'preact-htm.js',
   'regles.js',
   'saisie.js',
+  'skyjo.js',
   'traces.js',
+  'trio.js',
 ];
 
 const CACHE = `points-${VERSION}`;

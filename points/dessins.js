@@ -1,9 +1,10 @@
-// Les décors des cinq univers. Chaque scène est une pile de calques :
+// Les décors des univers. Chaque scène est une pile de calques :
 // « cadre » garde le sujet entier, « plein » remplit la largeur, les deux calés en bas.
 import { html } from './preact-htm.js';
 import { CRANE, NAVIRE, NAVIRE_CLAIR, TENTACULE, TAUREAU, TAUREAU_ORANGE, TAUREAU_LOIN, DEMON, tete, SENS } from './traces.js';
+import { SCENES, ENTREES, FINS, COURONNE } from './decors.js';
 
-const AR = { cadre: 'xMidYMax meet', plein: 'xMidYMax slice', droite: 'xMaxYMid meet', large: 'xMidYMid slice' };
+const AR = { cadre: 'xMidYMax meet', plein: 'xMidYMax slice', droite: 'xMaxYMid meet', porte: 'xMaxYMin meet', guirlande: 'xMidYMin slice' };
 export const Svg = ({ v, c, k, d }) => html`<svg class=${k} viewBox=${v} preserveAspectRatio=${AR[c] || 'xMidYMid meet'} aria-hidden="true" focusable="false" dangerouslySetInnerHTML=${{ __html: d }}></svg>`;
 
 const t = (x, y, s, d, r = '') => `<g transform="translate(${x} ${y}) scale(${s})${r}">${d}</g>`;
@@ -64,6 +65,7 @@ const eventail = () => [2, 10, 5, 7, 12, 3, 9].map((n, k) => [k - 3, n]).sort((a
 const dents = (y, c, bas) => `<path d="M0 ${y}` + Array.from({ length: 13 }, (_, i) => `L${i * 30 + 15} ${i % 2 ? y - 18 : y + 6}L${i * 30 + 30} ${y}`).join('') + `V${bas}H0Z" fill="${c}"/>`;
 
 const CALQUES = {
+  ...SCENES,
   skull: [
     ['cadre', '0 62 390 390', '<circle cx="195" cy="224" r="146" fill="#F8EFD9"/>'],
     ['plein', '0 -248 390 700', `<path d="M0 104C50 84 90 106 130 94S200 80 252 104C190 102 120 124 60 114S20 120 0 122Z" fill="#2A5E66"/><path d="M236 344C286 318 340 332 390 316V338C340 350 296 342 236 344Z" fill="#2A5E66"/>${t(8, 330, 0.66, NAVIRE)}${vagues(404, '#15505A', 452)}`],
@@ -89,17 +91,26 @@ export const Scene = ({ jeu, k = '' }) => html`<div class=${'scene ' + k}>${CALQ
 
 /* ---------- Portes de l'accueil ---------- */
 
+// Une porte large, puis des demi-portes.
 const PORTES = {
-  skull: [['plein', '0 0 390 160', vagues(128, FOND, 160)], ['droite', '0 0 390 160', `<circle cx="290" cy="82" r="70" fill="#F8EFD9"/><path d="M210 128C214 117 224 111 234 128S276 106 286 128S328 106 338 128S364 112 370 128V160H210Z" fill="${FOND}"/>${crane(211, 1, 158)}`]],
-  uno: [['large', '0 0 390 160', `<path d="M250 0H390V80H227Z" fill="${JAUNE}"/><path d="M227 80H390V160H204Z" fill="${BLEU}"/>`], ['droite', '0 0 390 160', carteUno('7', VERT, 200, 28, 78, -14) + carteUno('+4', NOIR, 276, 24, 78, 10)]],
-  six: [['large', '0 0 390 160', `<path d="M216 160C224 92 282 48 390 30V160Z" fill="${O6}"/>`], ['droite', '0 0 390 160', bete(210, 12, 156)]],
-  flip: [['large', '0 0 195 160', rayons(130, 52, 260, '#1FA9A3', 14)], ['haut', '0 0 195 160', carteFlip(4, 84, 14, 42, -14) + carteFlip(7, 122, 8, 48, 8)]],
-  veng: [['large', '0 0 195 160', rayons(140, 50, 260, '#3D1A50', 14) + flammes(176, 70, '#7A1638', 195, 3)], ['haut', '0 0 195 160', `<g transform="rotate(10 157 43)">${t(127 + (20 * 60) / 140, 4 + (34 * 60) / 140, 60 / 140, DEMON)}</g>`]],
+  ...ENTREES,
+  uno: `<path d="M126 0H195V52H118Z" fill="${JAUNE}"/><path d="M118 52H195V300H78Z" fill="${BLEU}"/>` + carteUno('7', VERT, 108, 16, 42, -14) + carteUno('+4', NOIR, 146, 9, 44, 10),
+  six: `<path d="M60 300C60 90 110 30 195 6V300Z" fill="${O6}"/>` + bete(108, 8, 84),
+  flip: rayons(150, 42, 300, '#1FA9A3', 14) + carteFlip(4, 112, 14, 40, -14) + carteFlip(7, 149, 8, 42, 8),
+  veng: rayons(156, 42, 300, '#3D1A50', 14) + flammes(120, 54, '#7A1638', 195, 3) + `<g transform="rotate(10 160 46)">${t(134 + (20 * 54) / 140, 6 + (34 * 54) / 140, 54 / 140, DEMON)}</g>`,
 };
-AR.haut = 'xMaxYMin meet';
-export const Porte = ({ jeu }) => html`<span class="porte-art">${PORTES[jeu].map(([c, v, d]) => html`<${Svg} c=${c} v=${v} d=${d} />`)}</span>`;
+export const Porte = ({ jeu }) => html`<span class="porte-art">${jeu === 'skull'
+  ? html`<${Svg} c="plein" v="0 0 390 160" d=${vagues(128, FOND, 160)} /><${Svg} c="droite" v="0 0 390 160" d=${`<circle cx="290" cy="82" r="70" fill="#F8EFD9"/><path d="M210 128C214 117 224 111 234 128S276 106 286 128S328 106 338 128S364 112 370 128V160H210Z" fill="${FOND}"/>${crane(211, 1, 158)}`} />`
+  : html`<${Svg} c="porte" v="0 0 195 114" d=${PORTES[jeu]} />`}</span>`;
 
 /* ---------- Petites pièces ---------- */
+
+const pile = (l) => l.map(([c, v, d, k]) => html`<${Svg} c=${c} v=${v} d=${d} k=${k} />`);
+export const Ciel = () => pile(FINS.skyjo);
+export const Roi = () => pile(FINS.nains);
+export const Fiesta = () => pile(FINS.trio);
+export const Clairiere = ({ n }) => pile(FINS.molkky(n));
+export const Couronne = () => html`<${Svg} k="couronne" v="-12 -16 230 164" d=${COURONNE} />`;
 
 export const Crane = ({ k }) => html`<${Svg} k=${k} v="-50 -62 300 300" d=${CRANE} />`;
 export const Bete = ({ k, orange }) => html`<${Svg} k=${k} v="0 0 120 106" d=${orange ? TAUREAU_ORANGE : TAUREAU} />`;
