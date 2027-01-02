@@ -362,10 +362,11 @@ button.total{min-width:48px;text-align:right}
 .quilles{--q:min(clamp(52px,10.6dvh,86px),21vw);flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 10px calc(var(--q)*.1)}
 .quilles>div{position:relative;display:flex;gap:calc(var(--q)*.12);height:calc(var(--q)*.93)}.quilles>div:last-child{height:calc(var(--q)*1.5)}
 .quilles.petites{--q:54px;flex:none;margin:14px 0 4px}
-.quilles button,.quilles span{width:var(--q);height:calc(var(--q)*1.5625);border-radius:calc(var(--q)*.45) calc(var(--q)*.45) 10px 10px;transition:transform .12s}
-.quilles svg{width:100%;height:100%}.quilles button:active{transform:rotate(-16deg) translateY(4px)}
-.cta.rate{font-family:var(--titre);font-weight:400;font-size:24px}
-.manche.molkky .pied .creux[aria-pressed=true]{background:#2B1A0C;color:#FBF1DD;border-color:#2B1A0C}.manche.molkky .pied .deux{margin-bottom:10px}
+.quilles button,.quilles span{width:var(--q);height:calc(var(--q)*1.5625);border-radius:calc(var(--q)*.45) calc(var(--q)*.45) 10px 10px}
+.quilles svg{width:100%;height:100%;pointer-events:none;transition:transform .12s}.quilles button:active svg{transform:translateY(4px)}.quilles [aria-pressed=true] svg,.quilles [aria-pressed=true]:active svg{transform:rotate(-16deg) translateY(4px)}
+@media (max-height:600px){.quilles:not(.petites){--q:min(9.8dvh,21vw);padding-top:0}.viseur{padding-top:5px}}
+.deux .cta.rate,.deux .cta.valider{font-family:var(--titre);font-weight:400;font-size:clamp(20px,5.8vw,24px)}.deux .cta.valider{flex:1.9}
+.manche.molkky .pied .creux[aria-pressed=true]{background:#2B1A0C;color:#FBF1DD;border-color:#2B1A0C}.manche.molkky .pied .deux:not(:last-child){margin-bottom:10px}
 
 /* Safari avec ses barres : tout se resserre pour tenir sans défiler */
 @media (max-height:759px){
