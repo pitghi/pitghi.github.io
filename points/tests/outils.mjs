@@ -10,10 +10,11 @@ import { extname } from 'node:path';
 export const { chromium } = createRequire('/')('playwright');
 const RACINE = fileURLToPath(new URL('../..', import.meta.url));
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' };
-export const servir = () => new Promise((ok) => {
+// `changer(chemin, contenu)` : pour servir autre chose que le fichier du dépôt, une nouvelle version par exemple.
+export const servir = (changer = (f, c) => c) => new Promise((ok) => {
   const s = createServer(async (q, r) => {
     let f = decodeURIComponent(new URL(q.url, 'http://x').pathname); if (f.endsWith('/')) f += 'index.html';
-    try { const c = await readFile(RACINE + f); r.writeHead(200, { 'content-type': TYPES[extname(f)] || 'application/octet-stream' }); r.end(c); } catch { r.writeHead(404); r.end(); }
+    try { const c = await readFile(RACINE + f); r.writeHead(200, { 'content-type': TYPES[extname(f)] || 'application/octet-stream' }); r.end(changer(f, c)); } catch { r.writeHead(404); r.end(); }
   }).listen(0, '127.0.0.1', () => ok({ base: `http://127.0.0.1:${s.address().port}/points/`, fermer: () => s.close() }));
 });
 
@@ -202,15 +203,16 @@ export function* molkkyAttendu(noms, lancers, { zero = false } = {}) {
 // Suite de nombres reproductible : un échec se rejoue à l'identique.
 export const hasard = (graine) => { let a = graine; const f = () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; return { x: f, entre: (i, j) => i + Math.floor(f() * (j - i + 1)), un: (l) => l[Math.floor(f() * l.length)], tirer: (l, n) => { const c = [...l]; return Array.from({ length: n }, () => c.splice(Math.floor(f() * c.length), 1)[0]); } }; };
 
+// SITE=https://gabin-studio.fr/points/ les joue sur le vrai site, sans rien y laisser : tout reste dans le téléphone simulé.
 // Joue les scénarios sur plusieurs téléphones à la fois. `longs` : ceux qu'on lance d'abord, pour finir ensemble.
 export async function jouerTout(tests, longs) {
   tests.sort((a, b) => longs.test(b.nom) - longs.test(a.nom));
   const filtre = process.argv[2] && new RegExp(process.argv[2], 'i'), file = tests.filter((x) => !filtre || filtre.test(x.nom)), total = file.length, debut = Date.now();
-  const { base, fermer } = await servir(), nav = await chromium.launch(); let rates = 0, touches = 0;
+  const { base, fermer } = process.env.SITE ? { base: process.env.SITE, fermer: () => {} } : await servir(), nav = await chromium.launch(); let rates = 0, touches = 0;
   await Promise.all(Array.from({ length: Math.max(6, availableParallelism() * 2) }, async () => {
     for (let x; (x = file.shift());) {
-      const cx = await nav.newContext({ viewport: { width: 390, height: 664 }, isMobile: true, hasTouch: true, serviceWorkers: 'block', locale: 'fr-FR', reducedMotion: x.o.anime ? 'no-preference' : 'reduce' }), t = new Telephone(await cx.newPage(), base);
-      if (!x.o.horloge) await cx.addInitScript(() => { const d = performance.now.bind(performance); let plus = 0; performance.now = () => d() + plus; window.avancer = (ms) => { plus += ms; }; });
+      const cx = await nav.newContext({ viewport: { width: 390, height: 664 }, isMobile: true, hasTouch: true, serviceWorkers: x.o.sw ? 'allow' : 'block', locale: 'fr-FR', reducedMotion: x.o.anime ? 'no-preference' : 'reduce' }), t = new Telephone(await cx.newPage(), base);
+      if (!x.o.horloge) await cx.addInitScript(() => { const d = performance.now.bind(performance), D = Date.now; let plus = 0; performance.now = () => d() + plus; Date.now = () => D() + plus; window.avancer = (ms) => { plus += ms; }; });
       try { await x.f(t); assert.deepEqual(t.erreurs, [], 'erreurs JavaScript'); console.log('ok   ', x.nom, `(${t.touches} touchers)`); } catch (e) { rates++; console.log('RATÉ ', x.nom, '\n', String(e.message).slice(0, 900), '\n', (e.stack || '').split('\n').filter((l) => /parcours/.test(l)).slice(0, 2).join('\n'), t.erreurs.slice(0, 3)); await t.p.screenshot({ path: `${process.env.SORTIE || '/tmp'}/rate-${process.pid}-${rates}.png` }).catch(() => {}); }
       touches += t.touches; await cx.close();
     }

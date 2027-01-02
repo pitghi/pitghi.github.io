@@ -1,7 +1,7 @@
 // Parties complètes, jouées au doigt, des quatre jeux ajoutés ensuite : Skyjo, Le Roi des Nains, Trio et Mölkky.
 // node points/tests/parcours2.mjs [filtre]
 import assert from 'node:assert/strict';
-import { jouerTout, lireNb, skyjoAttendu, nainsAttendu, trioGagne, molkkyAttendu, hasard } from './outils.mjs';
+import { jouerTout, servir, lireNb, skyjoAttendu, nainsAttendu, trioGagne, molkkyAttendu, hasard } from './outils.mjs';
 
 const Q = ['Camille', 'Hugo', 'Inès', 'Léo'], T = Q.slice(0, 3), tests = [];
 const test = (nom, f, o = {}) => tests.push({ nom, f, o });
@@ -296,5 +296,26 @@ test('Une partie commencée avant la mise à jour continue', async (t) => {
   await t.p.reload(); assert.equal(await t.titre(), 'Hugo, à toi !'); assert.deepEqual(await t.tombees(), []); await t.lancer([4, 5]); assert.equal(await lu(t, '.rappel span'), 'Hugo marque 2, et passe à 11'); for (let i = 0; i < 2; i++) await t.toucher(t.bouton('Annuler')); assert.equal(await t.titre(), 'Camille, à toi !'); await t.lancer(0);
   await t.toucher(t.bouton('Scores')); await t.toucher(t.bouton('Corriger le tour 1')); assert.equal(await lu(t, '.viseur p'), '3 points à ce tour.'); assert.deepEqual(await t.tombees(), [], 'on ne sait pas quelles quilles'); await t.quilles(8); assert.equal(await lu(t, '.viseur p'), '8 points à ce tour.'); await t.suite(); assert.deepEqual(await t.totaux(), { Hugo: 9, Camille: 8 });
 });
+
+// Retour de Paul : Harry venait d'être mis en ligne, mais son onglet, ouvert avant, gardait l'ancienne version.
+test('Une nouvelle version mise en ligne pendant la partie s’applique toute seule', async (t) => {
+  let v = 1; // le serveur sert la version v ; « https » est contourné, car le serveur de test n'en a pas
+  const s = await servir((f, c) => (f.endsWith('points/app.js') ? `document.documentElement.dataset.v = ${v};${String(c).replace("location.protocol === 'https:'", 'true')}` : f.endsWith('points/sw.js') ? String(c).replace("VERSION = '", `VERSION = '${v}-`) : c));
+  const vue = () => t.p.evaluate(() => +document.documentElement.dataset.v), arrivee = (n) => t.p.waitForFunction((x) => +document.documentElement.dataset.v === x && document.querySelector('main'), n, { timeout: 12000 });
+  // On publie la version n, et la personne revient sur l'onglet. `prete` : elle est téléchargée, l'ancienne est effacée du téléphone.
+  const publier = async (n) => { v = n; await t.p.evaluate(() => { window.avancer(6000); document.dispatchEvent(new Event('visibilitychange')); }); };
+  const prete = (n) => t.p.waitForFunction(async (x) => { const l = await caches.keys(); return l.length === 1 && l[0].startsWith(`points-${x}-`); }, n, { timeout: 12000 });
+  const patienter = async () => { await t.p.evaluate(() => window.avancer(9000)); await t.p.waitForTimeout(1500); };
+  try {
+    t.base = s.base; await t.aller('skull'); await prete(1); await t.p.waitForFunction(() => navigator.serviceWorker.controller); await patienter(); assert.equal(await vue(), 1, 'la première installation ne relance rien');
+    await t.joueurs(T); await t.partir(); await t.paris([1, 0, 0]); await t.suite(); await t.plis({ plis: 1 });
+    await publier(2); await arrivee(2); assert.equal(await t.titre(), 'Camille, pari tenu ?'); assert.equal(await t.p.locator('.pied .total').innerText(), '20'); await t.suite(); await t.plis({ plis: 0 }); await t.suite(); await t.plis({ plis: 0 }); await t.valider(); assert.deepEqual(await t.totaux(), { Camille: 20, Hugo: 10, Inès: 10 });
+    // Un nombre à moitié tapé : on ne relance pas entre le 1 et le 2, mais au changement d'écran.
+    await t.aller('six'); await t.partir(); await t.tetes(1); await publier(3); await prete(3); await patienter(); assert.equal(await vue(), 2, 'pas pendant qu’on tape'); await t.tetes(2); assert.equal(await t.p.locator('.pied .total').innerText(), '+12');
+    await t.suite(); await t.tetes(0); await t.suite(); await t.tetes(5); await t.suite(); await arrivee(3); await t.p.waitForSelector('.classement'); assert.deepEqual(await t.totaux(), { Hugo: 0, Inès: 5, Camille: 12 });
+    // Un panneau ouvert : on attend qu'il se ferme.
+    await t.aller('flip'); await t.toucher('.qui'); await publier(4); await prete(4); await patienter(); assert.equal(await vue(), 3, 'pas sous un panneau ouvert'); await t.toucher('.ok'); await t.p.evaluate(() => window.avancer(4000)); await arrivee(4); assert.deepEqual(await t.prenoms(), T);
+  } finally { s.fermer(); }
+}, { sw: true });
 
 jouerTout(tests, /hasard|calculée/);
