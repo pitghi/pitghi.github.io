@@ -50,12 +50,13 @@ function Skull({ p, b, j, s, r, c, corr }) {
   const harry = s.harry || 0, tours = M.toursHarry(s, b.cartes);
   const poser = (k, v) => maj(() => { s[k] = v; s.force = null; if (s.harry && !M.toursHarry(s, b.cartes).includes(s.harry)) s.harry = 0; });
   // Les bonus n'apparaissent que s'ils peuvent rapporter : pari exact, ou option choisie.
-  const utiles = ok && (x.tenu || (r.comptage === 'rascal' ? x.ecart === 1 : r.bonusRates));
+  const utiles = ok && (x.tenu || (r.comptage === 'rascal' ? x.demi : r.bonusRates));
   const jetons = utiles ? M.bonusSkull(r).filter((k) => x.tenu || !k.exact) : [], mis = Object.values(s.bonus).some(Boolean) || s.rascal || harry;
   const calcul = ok && [`${M.pariFinal(s) ? 'Plis' : 'Pari zéro'} : ${nb(x.base)}`, x.bonus && `bonus : ${nb(x.bonus)}`, x.mise && `Rascal : ${nb(x.mise)}`].filter(Boolean).join(', ');
   return html`<div class="haut"><${Horizon} ext=${r.version === 'extension'} /><${Titre} nom=${j.nom} suite="pari tenu ?" /></div>
     <div class="plan"><div class="parchemin">
-      <div class=${'ligne' + (corr ? '' : ' fixe')}><div><b>Pari</b> <span>${harry ? `${s.pari} annoncé${s.pari > 1 ? 's' : ''}, Harry ${plus(harry)}` : s.pari > 1 ? 'plis annoncés' : 'pli annoncé'}</span></div>${corr
+      <div class=${'ligne' + (corr ? '' : ' fixe')}><div><b>Pari</b> <span>${harry ? `${s.pari} annoncé${s.pari > 1 ? 's' : ''}, Harry ${plus(harry)}` : s.pari > 1 ? 'plis annoncés' : 'pli annoncé'}</span></div>
+        ${r.comptage === 'rascal' && html`<button class="boulet" aria-label="Boulet de canon" aria-pressed=${!!s.boulet} onClick=${() => poser('boulet', !s.boulet)}><b>Boulet</b><span>15/carte</span></button>`}${corr
         ? html`<${Pas} nom="pari" valeur=${s.pari} min=${0} max=${b.cartes} faire=${(n) => poser('pari', n)} />` : html`<output class="dit">${M.pariFinal(s) ?? '?'}</output>`}</div>
       <h2>Plis <span>vraiment gagnés</span></h2>
       <${Pieces} nom=${`Plis ${de(j.nom)}`} max=${b.cartes} valeur=${s.plis} faire=${(n) => poser('plis', n)} />
@@ -89,13 +90,14 @@ function Uno({ p, b, j, s, r, c }) {
   if (!g || b.choix) return html`<h1>Qui a fini ?</h1>
     <div class="plan vainqueur">${p.joueurs.map((x, i) => html`<button key=${x.id} aria-pressed=${x.id === b.gagnant} style=${`--c:${COULEURS_UNO[i % 4][0]};--e:${COULEURS_UNO[i % 4][1]}`} onClick=${() => { figer(); designer(x.id); scrollTo(0, 0); }}>${x.nom}</button>`)}</div>`;
   const x = M.scoreUno(s), poser = (pile) => maj(() => { s.pile = pile; s.force = null; });
+  const changer = html`<button class="lien" onClick=${() => maj(() => { b.choix = true; })}>Changer</button>`;
   return html`${chacun ? html`<${Titre} nom=${j.nom} suite=${html`que te <i>reste-t-il ?</i>`} />` : html`<${Titre} nom=${g.nom} lien=" a fini !" suite=${html`Que <i>reste-t-il</i> aux autres ?`} />`}
     <div class="plan">${BANDES.map((d) => html`<section class=${'couleur ' + d.k}>
       <div class="somme"><b>${x[d.cle]}</b><div><strong>${d.nom}</strong><span>${d.dit}</span></div></div>
       <div class="cartes">${d.cartes.map((k) => { const n = s.pile.filter((y) => y === k).length; return html`<button key=${k} class=${CARTE_UNO[k] ? 'carte' : 'chiffre'} aria-label=${`${NOMS_UNO[k] || k}${n ? `, ${n} compté` : ''}`} onClick=${() => poser([...s.pile, k])}>${CARTE_UNO[k] ? html`<${Svg} v="0 0 100 144" d=${CARTE_UNO[k]} />` : k}${n > 0 && html`<i>${n}</i>`}</button>`; })}</div>
     </section>`)}</div>
     <${Pied} c=${c} message=${chacun ? `${g.nom} a fini` : `Pour ${g.nom}`} calcul=${s.pile.length ? [x.chiffres, x.actions, x.jokers].filter((v, i) => v || (!i && !x.actions && !x.jokers)).join(' + ') : 'Touche chaque carte restante'} total=${s.pile.length || x.force ? x.total : '·'}
-      lien=${s.pile.length && !x.force ? html`<button class="lien" aria-label="Annuler la dernière carte" onClick=${() => poser(s.pile.slice(0, -1))}>Annuler</button>` : !x.force && html`<div><button class="lien" onClick=${() => maj(() => { b.choix = true; })}>Changer</button> <button class="lien" onClick=${c.taper}>Taper le score</button></div>`} />`;
+      lien=${s.pile.length && !x.force ? html`<div><button class="lien" aria-label="Annuler la dernière carte" onClick=${() => poser(s.pile.slice(0, -1))}>Annuler</button> ${changer}</div>` : !x.force && html`<div>${changer} <button class="lien" onClick=${c.taper}>Taper le score</button></div>`} />`;
 }
 
 /* ---------- 6 qui prend ---------- */
@@ -126,12 +128,18 @@ function Six({ p, b, j, s, r, c, avant }) {
 /* ---------- Flip 7 et Vengeance ---------- */
 
 const Fentes = ({ n }) => html`<div class="fentes" aria-hidden="true">${suite(7).map((i) => html`<span class=${i < n ? 'pleine' : ''}></span>`)}</div>`;
+// Un Stop reçu d'entrée, une dernière carte volée ou défaussée : on peut finir la manche sans une seule carte.
+function sansCarte(s, c) {
+  if (s.n.length || s.m.length || s.saute) return { c };
+  if (s.force === 0) return { rien: true, c: { ...c, force: false }, lien: html`<button class="lien" onClick=${c.effacer}>Annuler</button>` };
+  return { c, lien: !c.force && html`<div><button class="lien" onClick=${() => maj(() => { s.force = 0; })}>Aucune carte</button> <button class="lien" onClick=${c.taper}>Taper le score</button></div>` };
+}
 const messageFlip = (x, q) => (x.saute ? 'Sauté !' : x.flip7 ? 'Flip 7 !' : x.zero ? 'Zéro pointé !' : !q ? 'À toi de jouer' : q === 6 ? 'Encore une !' : compte(q, 'numéro'));
 
 function Flip({ j, s, c }) {
-  const x = M.scoreFlip(s), vide = !s.n.length && !s.m.length && !s.saute;
+  const x = M.scoreFlip(s), vide = !s.n.length && !s.m.length && !s.saute, sans = sansCarte(s, c);
   const poser = (k, v) => maj(() => { s[k] = v; s.saute = false; s.force = null; });
-  const calcul = s.saute ? 'Un doublon, tout est perdu' : vide ? 'Touche les cartes devant toi' : [x.double ? `${x.numeros} × 2` : x.numeros, x.plus, x.flip7 && 15].filter((v, i) => v || !i).join(' + ');
+  const calcul = s.saute ? 'Un doublon, tout est perdu' : sans.rien ? 'pas de point cette fois' : vide ? 'Touche les cartes devant toi' : [x.double ? `${x.numeros} × 2` : x.numeros, x.plus, x.flip7 && 15].filter((v, i) => v || !i).join(' + ');
   return html`<${Titre} nom=${j.nom} suite="touche tes cartes" />
     <div class=${'plan' + (s.saute ? ' saute' : '')}>
       <div class="grille">${suite(13).map((n) => { const v = String(n), on = s.n.includes(v); return html`<button key=${n} aria-pressed=${on} disabled=${!on && s.n.length === 7} style=${`--c:${ENCRES_FLIP[n]}`} onClick=${() => poser('n', bascule(s.n, v))}>${n}</button>`; })}
@@ -139,15 +147,15 @@ function Flip({ j, s, c }) {
       <h2>Cartes bonus</h2>
       <div class="mods">${M.MODIFS_FLIP.map((v) => html`<button key=${v} aria-label=${`Bonus ${v}`} aria-pressed=${s.m.includes(v)} onClick=${() => poser('m', bascule(s.m, v))}>${v}</button>`)}</div>
     </div>
-    <${Pied} c=${c} message=${messageFlip(x, s.n.length)} calcul=${calcul} total=${vide && !x.force ? '·' : x.total}><${Fentes} n=${s.saute ? 0 : s.n.length} /><//>`;
+    <${Pied} c=${sans.c} lien=${sans.lien} message=${sans.rien ? 'Aucune carte' : messageFlip(x, s.n.length)} calcul=${calcul} total=${vide && !x.force ? '·' : x.total}><${Fentes} n=${s.saute ? 0 : s.n.length} /><//>`;
 }
 
 const CARTES_VENG = [...suite(14).map(String), '13b'];
 function Vengeance({ p, j, s, r, c }) {
-  const x = M.scoreVeng(s, r), vide = !s.n.length && !s.m.length && !s.saute, sp = r.mode === 'sanspitie';
+  const x = M.scoreVeng(s, r), vide = !s.n.length && !s.m.length && !s.saute, sp = r.mode === 'sanspitie', sans = sansCarte(s, c);
   const poser = (k, v) => maj(() => { s[k] = v; s.force = null; if (k === 'n') { s.saute = false; if (v.length < 7) s.cible = null; } });
   const victime = x.offert && p.joueurs.find((y) => y.id === s.cible);
-  const calcul = s.saute ? (sp && x.moins ? `Un doublon, et ${nb(-x.moins)}` : 'Un doublon, tout est perdu') : vide ? 'Touche les cartes devant toi' : x.zero ? 'Seul un Flip 7 te sauve'
+  const calcul = s.saute ? (sp && x.moins ? `Un doublon, et ${nb(-x.moins)}` : 'Un doublon, tout est perdu') : sans.rien ? 'pas de point cette fois' : vide ? 'Touche les cartes devant toi' : x.zero ? 'Seul un Flip 7 te sauve'
     : `${x.numeros}${x.moitie ? ' ÷ 2' : ''}${x.moins ? ` − ${x.moins}` : ''}${x.flip7 && !x.offert ? ' + 15' : ''}`;
   return html`<${Titre} nom=${j.nom} suite="touche tes cartes" />
     <div class=${'plan' + (s.saute ? ' saute' : '')}>
@@ -157,7 +165,7 @@ function Vengeance({ p, j, s, r, c }) {
       <h2>Cartes malus</h2>
       <div class="mods">${M.MODIFS_VENG.map((v) => html`<button key=${v} aria-label=${`Malus ${v}`} aria-pressed=${s.m.includes(v)} onClick=${() => poser('m', bascule(s.m, v))}>${v}</button>`)}</div>
     </div>
-    <${Pied} c=${c} message=${victime ? `−15 pour ${victime.nom}` : messageFlip(x, s.n.length)} calcul=${calcul} total=${vide && !x.force ? '·' : nb(x.total)}><${Fentes} n=${s.saute ? 0 : s.n.length} /><//>`;
+    <${Pied} c=${sans.c} lien=${sans.lien} message=${sans.rien ? 'Aucune carte' : victime ? `−15 pour ${victime.nom}` : messageFlip(x, s.n.length)} calcul=${calcul} total=${vide && !x.force ? '·' : nb(x.total)}><${Fentes} n=${s.saute ? 0 : s.n.length} /><//>`;
 }
 
 /* ---------- L'écran ---------- */

@@ -198,8 +198,9 @@ button.total{min-width:48px;text-align:right}
 .pieces .choisie{outline:3px solid #08232A;outline-offset:1px}
 .pied .pieces .choisie{outline-color:#F3E7CE}
 .jetons{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
-.jetons button{min-height:46px;padding:3px 2px;border:2px solid #08232A;border-radius:6px;line-height:1.1}
-.jetons b{display:block;font-size:15px;font-weight:800;white-space:nowrap}.jetons i{display:inline-flex;gap:2px;margin-left:4px;vertical-align:-1px}.jetons u{width:8px;height:14px;border-radius:2px;box-shadow:0 0 0 1px #F3E7CE}.jetons span{font-size:15px;font-weight:700}
+.jetons button,.boulet{min-height:46px;padding:3px 2px;border:2px solid #08232A;border-radius:6px;line-height:1.1}
+.ligne .boulet{position:relative;min-height:40px;margin-left:auto;padding:0 8px}.boulet::after{content:"";position:absolute;inset:-5px}.ligne:has(.pas) div:has(+.boulet) span{display:none}.boulet[aria-pressed=true]{background:#08232A;color:#F3E7CE}.ligne .boulet span{display:block;margin:0;font-size:15px;font-weight:700}.boulet[aria-pressed=true] span{color:#E2A93B}
+.jetons b,.ligne .boulet b{display:block;font-size:15px;font-weight:800;white-space:nowrap}.jetons i{display:inline-flex;gap:2px;margin-left:4px;vertical-align:-1px}.jetons u{width:8px;height:14px;border-radius:2px;box-shadow:0 0 0 1px #F3E7CE}.jetons span{font-size:15px;font-weight:700}
 .jetons button:disabled{opacity:.45}.jetons [aria-pressed=true]{background:#08232A;color:#F3E7CE}.jetons [aria-pressed=true] span{color:#E2A93B}
 .paris{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding-top:12px}
 .paris button{scroll-margin-bottom:270px;display:flex;align-items:center;justify-content:space-between;gap:6px;height:clamp(44px,7dvh,56px);padding:0 12px;border:2px solid #CDB993;border-radius:6px;font-size:18px;font-weight:700;text-align:left}
@@ -334,7 +335,7 @@ button.total{min-width:48px;text-align:right}
 .speciale{margin-top:4px;border-top:2px solid #F4E9D640}
 .nains .speciale .pas button{background:#F4E9D6;color:#2E120E}
 .nains .total{font-size:clamp(54px,9.6dvh,88px)}.nains .total.long{font-size:clamp(46px,7.6dvh,66px)}
-.manche.nains .mots div>.lien+.lien{margin-left:12px}
+.mots div:not([role]){white-space:nowrap}.mots div>.lien+.lien{margin-left:12px}
 
 /* Trio */
 .manche.trio h1{font-size:clamp(24px,4dvh,32px);line-height:1.1}.manche.trio.ecran:has(.vainqueur) h1{font-size:clamp(27px,4.6dvh,36px)}
@@ -389,7 +390,7 @@ button.total{min-width:48px;text-align:right}
   .equipes li{min-height:50px;margin-bottom:6px}.equipes.serrees li{min-height:42px;margin-bottom:4px}
 }
 @media (max-height:560px){.veng .grille button{height:40px}.table-blanche{padding-block:7px 8px;margin-bottom:8px}.couleur{padding-block:5px}.carte svg{height:54px}}
-@media (max-width:340px){.tuile .blason{display:none}}
+@media (max-width:340px){.tuile .blason{display:none}.uno .total{font-size:54px}}
 /* Téléphone couché : le pied suit la page au lieu de couvrir la moitié de l'écran */
 @media (max-height:480px){.pied{position:relative}}
 

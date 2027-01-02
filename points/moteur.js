@@ -64,17 +64,19 @@ export function scoreSkull(s, cartes, r) {
   }
   // La mise de Rascal se gagne ou se perd avec le pari : ce n'est pas un bonus.
   const mise = tenu ? s.rascal || 0 : -(s.rascal || 0);
-  let base, bonus;
+  let base, bonus, demi = false;
   if (r.comptage === 'rascal') {
     // Décompte de Rascal : tout le monde joue 10 points par carte distribuée, quel que soit son pari.
-    base = tenu ? 10 * cartes : ecart === 1 ? 5 * cartes : 0;
-    bonus = tenu ? captures + exacts : ecart === 1 ? captures / 2 : 0;
+    // Au boulet de canon, une option du livret, c'est 15 par carte ou rien : plus de moitié à un pli d'écart.
+    demi = ecart === 1 && !s.boulet;
+    base = tenu ? (s.boulet ? 15 : 10) * cartes : demi ? 5 * cartes : 0;
+    bonus = tenu ? captures + exacts : demi ? captures / 2 : 0;
   } else {
     base = pari === 0 ? (tenu ? 10 : -10) * cartes : tenu ? 20 * pari : -10 * ecart;
     bonus = tenu ? captures + exacts : r.bonusRates ? captures : 0;
   }
   const total = base + bonus + mise;
-  return { tenu, ecart, base, bonus, mise, total: s.force ?? total, force: s.force != null };
+  return { tenu, demi, base, bonus, mise, total: s.force ?? total, force: s.force != null };
 }
 
 /* ---------- Uno ---------- */
