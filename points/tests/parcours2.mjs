@@ -318,4 +318,24 @@ test('Une nouvelle version mise en ligne pendant la partie s’applique toute se
   } finally { s.fermer(); }
 }, { sw: true });
 
+// Une manche courante de chaque jeu, à quatre, de la première touche au classement. Un nombre qui monte : la saisie est devenue plus
+// lente, à justifier ou à refaire. Un nombre qui baisse : tant mieux, on le note ici.
+const TOUCHERS = { skull: 14, uno: 11, six: 9, flip: 17, veng: 17, skyjo: 13, nains: 15, trio: 2, molkky: 8 };
+test('Vitesse : une manche courante ne demande pas plus de touchers qu’avant', async (t) => {
+  const compte = {}, manche = {
+    skull: () => t.mancheSkull([{ pari: 1, plis: 1, bonus: { c14: 1 } }, { pari: 0, plis: 0 }, { pari: 0, plis: 0 }, { pari: 0, plis: 0 }]),
+    uno: () => t.mancheUno('Camille', ['7', '3', '3', '9', '+2', 'Inversion', 'Joker', '0', '5']),
+    six: () => t.mancheSix([0, 5, 12, 3]),
+    flip: () => t.mancheFlip([{ n: ['3', '5', '9', '12'] }, { n: ['1', '8', '11'], m: ['+4'] }, { saute: true }, { n: ['2', '6', '7', '10'] }]),
+    veng: () => t.mancheFlip([{ n: ['3', '5', '9', '12'] }, { n: ['1', '8', '11'], m: ['−4'] }, { saute: true }, { n: ['2', '6', '7', '10'] }]),
+    skyjo: () => t.mancheSkyjo(Q, 0, [{ somme: 12 }, { somme: 24 }, { somme: 31 }, { somme: 9 }]),
+    nains: () => t.donne([['Chevaliers', 1], ['Nains', -1]], [{ n: [0, 6] }, { n: [5, 1] }, { n: [8, 6] }, { n: [0, 0] }]),
+    trio: async () => { await t.toucher(t.p.locator('.vainqueur button', { hasText: 'Camille' })); await t.valider(); },
+    molkky: async () => { for (const q of [12, [3, 5], 0, 7]) await t.lancer(q); },
+  };
+  await t.aller('skull'); await t.joueurs(Q);
+  for (const jeu of Object.keys(TOUCHERS)) { await t.aller(jeu); await t.partir(); const avant = t.touches; await manche[jeu](); compte[jeu] = t.touches - avant; }
+  assert.deepEqual(compte, TOUCHERS);
+});
+
 jouerTout(tests, /hasard|calculée/);

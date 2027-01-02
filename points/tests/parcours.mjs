@@ -121,6 +121,12 @@ test('Skull King : Harry le Géant change le pari de 1, dans un sens ou dans l�
   await t.toucher(t.bouton('Corriger la manche 1')); assert.match(await ligne(), /^Pari 0 annoncé, Harry \+1/); await t.toucher(t.bouton('Effacer')); assert.equal(await total(), '−30'); await t.suite(); assert.deepEqual(await t.totaux(), { Anna: 40, Paul: -10, Val: -30 });
 });
 
+test('Skull King à deux : les plis du fantôme ne sont à personne', async (t) => {
+  await t.aller('skull'); await t.joueurs(Q.slice(0, 2)); await t.partir(); await t.paris([0, 1]); await t.suite(); await t.plis({ plis: 0 }); await t.suite(); await t.plis({ plis: 0 }); await t.suite();
+  assert.equal(await t.alerte(), null, 'un pli de moins est normal'); assert.deepEqual(await t.totaux(), { Camille: 10, Hugo: -10 }); await t.suite();
+  await t.paris([2, 1]); await t.suite(); await t.plis({ plis: 2 }); await t.suite(); await t.plis({ plis: 1 }); await t.suite(); assert.equal(await t.alerte(), '1 pli de trop');
+});
+
 /* ================= Uno ================= */
 
 test('Uno : partie en 500 calculée à la main', async (t) => {

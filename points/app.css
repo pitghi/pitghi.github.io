@@ -51,13 +51,14 @@ h1:focus,h2:focus{outline:0}
 .ou{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pilule{position:relative;height:36px;padding:0 14px;border-radius:18px;background:var(--pilule);font-weight:700;font-size:16px}
 .pilule::after{content:"";position:absolute;inset:-4px -2px}
+@media (max-width:340px){.barre{gap:5px;padding-right:10px;font-size:16px}.pilule{padding:0 9px;font-size:15px}.barre .carre{margin-right:-4px}}
 
 .cta{height:clamp(50px,7.4dvh,60px);width:100%;padding:0 12px;display:flex;align-items:center;justify-content:center;border-radius:var(--rayon);background:var(--cta);color:var(--cta-encre);font-size:19px;line-height:1.1;font-weight:800;box-shadow:var(--ombre,none);transition:transform .08s}
 .cta:active{transform:translateY(2px)}
 .cta:disabled{opacity:.45;box-shadow:none;transform:none}
 .cta.creux{background:none;color:inherit;border:2px solid currentColor;box-shadow:none}
 .uno .cta,.uno .reglage b{font-weight:700}.six .cta{font-weight:900}
-.deux{display:flex;gap:12px}.deux>*{flex:1;min-width:0}.deux .cta{padding:0 8px;font-size:clamp(17px,4.9vw,19px)}
+.deux{display:flex;gap:12px}.deux>*{flex:1;min-width:0}.deux .cta{padding:0 8px;font-size:clamp(17px,4.9vw,19px)}.flip .deux .cta{font-size:19px}
 .lien{min-height:32px;padding:4px 0;text-align:left;font-size:16px;font-weight:700;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px;position:relative}
 .lien::after{content:"";position:absolute;inset:-6px}
 
