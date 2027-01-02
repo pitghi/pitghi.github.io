@@ -54,7 +54,9 @@ for (const [nom, reglages, opt, graine, ext] of [['base, 6 joueurs', [], {}, 11,
     const l = plis.map((p) => {
       const pari = h.x() < 0.65 ? p : Math.max(0, Math.min(c, p + h.un([-2, -1, 1, 2]))), d = Math.abs(p - pari), bonus = {};
       if (d === 0 || (opt.rascal && d === 1) || opt.gardes) for (const [k, max] of Object.entries({ c14: 3, n14: 1, sirene: 2, pirate: ext ? 7 : 6, roi: 1, ...(ext ? { second: 1, monstre: 3 } : {}), ...(d === 0 ? { butin: 2, ...(ext ? { huit: 4, sept: 4 } : {}) } : {}) })) if (h.x() < 0.18) bonus[k] = h.entre(1, max);
-      return { pari, plis: p, bonus, mise: h.x() < 0.15 ? h.un([10, 20]) : 0 };
+      // Une fois sur quatre, le pari tenu ou raté est le résultat d'un changement de Harry.
+      const veut = p && h.x() < 0.25 ? h.un([-1, 1]) : 0, harry = pari - veut < 0 || pari - veut > c ? 0 : veut;
+      return { pari: pari - harry, harry, plis: p, bonus, mise: h.x() < 0.15 ? h.un([10, 20]) : 0 };
     });
     await t.mancheSkull(l); tot = somme(tot, l.map((x) => skullAttendu(x, c, opt)));
     const lu = await t.totaux(), fin = i === cartes.length - 1;
@@ -94,13 +96,29 @@ test('Skull King : rien n’est choisi d’avance, le pari se change en revenant
   await t.aller('skull'); await t.joueurs(['Val', 'Anna', 'Paul']); await t.partir(); await t.mancheSkull([{ pari: 0, plis: 0 }, { pari: 0, plis: 0 }, { pari: 1, plis: 1 }]); await t.suite();
   await t.paris([1, 0, 2]); await t.suite(); await nu('Val'); assert.equal(await dit(), '1');
   await t.plis({ plis: 1 }); let l = await pieces(); assert.deepEqual(l.map((x) => x.split(' ')[0]), ['false', 'true', 'false']); assert.equal(l.filter((x) => x.includes('solid')).length, 1); assert.ok(!(await t.p.locator('.cta.suite').isDisabled())); await t.suite(); await nu('Anna'); assert.equal(await dit(), '0');
-  // Harry le Géant : Anna passe son pari à 1. On retrouve son tour, et les plis de Val sont gardés.
+  // Le pari d'Anna était mal noté : elle avait dit 1. On retrouve son tour, et les plis de Val sont gardés.
   await t.toucher('.avant'); assert.equal(await t.titre(), 'Les paris sont faits'); await t.paris([1]); await t.suite(); await nu('Anna'); assert.equal(await dit(), '1'); await t.plis({ plis: 1 }); await t.suite(); await nu('Paul');
   // Zoé arrive pendant qu'on compte : on lui demande son pari, puis on reprend où on en était.
   await t.toucher(t.bouton('Retour')); await t.toucher('.qui'); await t.p.fill('.ajout input', 'Zoé'); await t.toucher('.ok'); await t.toucher(t.bouton('Reprendre')); assert.equal(await t.titre(), 'Zoé, ton pari ?'); await t.paris([0]); await t.suite(); await nu('Paul');
   await t.plis({ plis: 0 }); await t.suite(); await nu('Zoé'); await t.plis({ plis: 0 }); await t.valider(true); assert.deepEqual(await t.totaux(), { Val: 30, Anna: 30, Paul: 0, Zoé: 20 });
   // Une manche passée se corrige en entier : là, le pari se change sur place.
   await t.toucher(t.bouton('Corriger la manche 2')); await t.toucher(t.bouton('Ajouter 1 : pari')); await t.suite(); assert.deepEqual(await t.totaux(), { Anna: 30, Zoé: 20, Val: 0, Paul: 0 });
+});
+
+// Retour de Paul : le pouvoir de Harry ne se voyait nulle part, il fallait deviner de revenir aux paris.
+test('Skull King : Harry le Géant change le pari de 1, dans un sens ou dans l’autre', async (t) => {
+  const H = () => t.p.locator('.jetons button', { hasText: 'Harry' }), lu = async (l) => (await l.innerText()).replace(/\s+/g, ' ').trim(), harry = () => lu(H()), ligne = () => lu(t.p.locator('.ligne').first()), total = () => t.p.locator('.pied .total').innerText();
+  await t.aller('skull'); await t.joueurs(['Val', 'Anna', 'Paul']); await t.partir(); await t.toucher(t.bouton('Ajouter 1 : cartes distribuées')); await t.toucher(t.bouton('Ajouter 1 : cartes distribuées'));
+  await t.paris([0, 1, 1]); await t.suite(); assert.ok(!(await t.existe('.jetons')), 'rien avant d’avoir compté les plis');
+  // Sans pli gagné, pas de pouvoir. Avec un pli, un pari zéro se rattrape d'un toucher, et ses bonus reviennent.
+  await t.plis({ plis: 0 }); assert.equal(await total(), '30'); assert.ok(await H().isDisabled()); await t.plis({ plis: 1 }); assert.equal(await total(), '−30'); assert.equal(await harry(), 'Harry pari ±1'); assert.equal(await t.p.locator('.jetons button').count(), 2);
+  await t.toucher(H()); assert.equal(await harry(), 'Harry pari +1'); assert.equal(await ligne(), 'Pari 0 annoncé, Harry +1 1'); assert.equal(await total(), '20'); await t.toucher('.jetons button[aria-label^="Pirate"]'); assert.equal(await total(), '50'); await t.toucher(H()); assert.equal(await harry(), 'Harry pari ±1', 'un pari zéro ne descend pas'); await t.toucher(H()); await t.suite();
+  // Anna annonce 1, en gagne 2 : d'abord +1, puis −1, puis rien. Changer les plis ou les paris ne laisse rien de faux derrière soi.
+  await t.plis({ plis: 2 }); await t.toucher(H()); assert.equal(await total(), '40'); await t.toucher(H()); assert.equal(await harry(), 'Harry pari −1'); assert.equal(await total(), '−30'); await t.toucher(H()); assert.equal(await total(), '−10'); await t.toucher(H()); await t.plis({ plis: 0 }); assert.equal(await ligne(), 'Pari pli annoncé 1'); await t.plis({ plis: 2 }); assert.equal(await total(), '−10'); await t.toucher(H());
+  await t.toucher('.avant'); await t.toucher(t.p.locator('.paris button', { hasText: 'Anna' })); await t.paris([2]); await t.suite(); await t.toucher(t.p.locator('.bande button', { hasText: 'Anna' })); assert.equal(await ligne(), 'Pari plis annoncés 2', 'un pari noté de nouveau repart sans Harry'); assert.equal(await total(), '40'); await t.suite();
+  await t.plis({ plis: 0 }); await t.valider(true); assert.deepEqual(await t.totaux(), { Val: 50, Anna: 40, Paul: -10 });
+  // En corrigeant la manche, Harry est toujours là, et « Effacer » l'enlève avec les bonus.
+  await t.toucher(t.bouton('Corriger la manche 1')); assert.match(await ligne(), /^Pari 0 annoncé, Harry \+1/); await t.toucher(t.bouton('Effacer')); assert.equal(await total(), '−30'); await t.suite(); assert.deepEqual(await t.totaux(), { Anna: 40, Paul: -10, Val: -30 });
 });
 
 /* ================= Uno ================= */

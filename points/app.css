@@ -199,7 +199,7 @@ button.total{min-width:48px;text-align:right}
 .jetons{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .jetons button{min-height:46px;padding:3px 2px;border:2px solid #08232A;border-radius:6px;line-height:1.1}
 .jetons b{display:block;font-size:15px;font-weight:800;white-space:nowrap}.jetons i{display:inline-flex;gap:2px;margin-left:4px;vertical-align:-1px}.jetons u{width:8px;height:14px;border-radius:2px;box-shadow:0 0 0 1px #F3E7CE}.jetons span{font-size:15px;font-weight:700}
-.jetons [aria-pressed=true]{background:#08232A;color:#F3E7CE}.jetons [aria-pressed=true] span{color:#E2A93B}
+.jetons button:disabled{opacity:.45}.jetons [aria-pressed=true]{background:#08232A;color:#F3E7CE}.jetons [aria-pressed=true] span{color:#E2A93B}
 .paris{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding-top:12px}
 .paris button{scroll-margin-bottom:270px;display:flex;align-items:center;justify-content:space-between;gap:6px;height:clamp(44px,7dvh,56px);padding:0 12px;border:2px solid #CDB993;border-radius:6px;font-size:18px;font-weight:700;text-align:left}
 .paris span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.paris b{font-family:var(--titre);font-weight:400;font-size:32px;line-height:1}

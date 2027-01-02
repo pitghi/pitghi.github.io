@@ -57,8 +57,13 @@ export class Telephone {
   /* ----- une manche de chaque jeu ----- */
 
   async paris(l) { for (const n of l) await this.toucher(this.p.locator('.pied .pieces button', { hasText: new RegExp(`^${n}$`) })); }
-  async plis(x) { // { plis, bonus: { cle: n }, mise }
+  async harry(n) { // le pouvoir de Harry : 1, −1 ou 0. On touche jusqu'à lire le bon.
+    const b = this.p.locator('.jetons button', { hasText: 'Harry' });
+    for (let i = 0; i < 3 && lireNb(((await b.innerText()).match(/[+−]\d/) || ['0'])[0].replace('+', '')) !== n; i++) await this.toucher(b);
+  }
+  async plis(x) { // { plis, harry, bonus: { cle: n }, mise }
     await this.toucher(this.p.locator('.parchemin .pieces button', { hasText: new RegExp(`^${x.plis}$`) }));
+    if (x.harry) await this.harry(x.harry);
     for (const [k, n] of Object.entries(x.bonus || {})) for (let i = 0; i < n; i++) await this.toucher(`.jetons button[aria-label^="${BONUS[k]}"]`);
     for (let i = 0; i < (x.mise || 0) / 10; i++) await this.toucher('.jetons button[aria-label^="Mise de Rascal"]');
   }
@@ -145,7 +150,8 @@ export const BONUS = { c14: '14 jaune', n14: '14 noir', sirene: 'Sirène captur�
 /* ----- le calcul, refait ici d'après les règles, sans regarder celui de l'app ----- */
 
 const VALEUR = { c14: 10, n14: 20, sirene: 20, pirate: 30, roi: 40, butin: 20, second: 30, monstre: 20, huit: 5, sept: -5 };
-export function skullAttendu({ pari, plis, bonus = {}, mise = 0 }, cartes, { rascal = false, gardes = false } = {}) {
+export function skullAttendu({ pari: annonce, harry = 0, plis, bonus = {}, mise = 0 }, cartes, { rascal = false, gardes = false } = {}) {
+  const pari = annonce + harry;
   const captures = Object.entries(bonus).filter(([k]) => !['butin', 'huit', 'sept'].includes(k)).reduce((a, [k, n]) => a + n * VALEUR[k], 0);
   const reste = Object.entries(bonus).filter(([k]) => ['butin', 'huit', 'sept'].includes(k)).reduce((a, [k, n]) => a + n * VALEUR[k], 0);
   const d = Math.abs(pari - plis);

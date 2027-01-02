@@ -48,6 +48,18 @@ test('Skull King : la mise de Rascal se gagne ou se perd', () => {
   assert.equal(sk(2, 3, 6, {}, SK, 20), -30);
   assert.equal(sk(2, 3, 6, {}, SK, 10), -20);
 });
+test('Skull King : Harry le Géant change le pari de 1', () => {
+  const ha = (pari, harry, plis, cartes, r = SK, o = {}) => M.scoreSkull({ pari, plis, bonus: {}, rascal: 0, force: null, harry, ...o }, cartes, r);
+  assert.equal(ha(2, 1, 3, 7).total, 60); assert.equal(ha(3, -1, 2, 7).total, 40);
+  assert.equal(ha(0, 1, 1, 7).total, 20, 'un pari zéro sauvé rapporte ses plis, pas 10 par carte');
+  assert.equal(ha(1, -1, 1, 7).total, -70, 'ramené à zéro, avec un pli en main');
+  assert.equal(ha(3, 1, 3, 7).total, -10, 'Harry peut aussi faire perdre un pari');
+  assert.equal(ha(2, 1, 3, 7, SK, { bonus: { pirate: 1 }, rascal: 20 }).total, 60 + 30 + 20, 'les bonus et la mise suivent le pari changé');
+  assert.equal(ha(2, 1, 4, 7, RAS).total, 35); assert.equal(ha(2, 0, 3, 7).total, -10); assert.equal(ha(2, undefined, 2, 7).total, 40);
+  assert.equal(M.pariFinal({ pari: null }), null);
+  // Le premier toucher rapproche des plis gagnés. Jamais sous zéro, ni plus de plis que de cartes, ni sans avoir gagné un pli.
+  for (const [pari, plis, cartes, tours] of [[2, 3, 7, [0, 1, -1]], [3, 2, 7, [0, -1, 1]], [2, 2, 7, [0, 1, -1]], [0, 1, 7, [0, 1]], [1, 1, 1, [0, -1]], [7, 6, 7, [0, -1]], [3, 0, 7, [0]], [0, 0, 1, [0]]]) assert.deepEqual(M.toursHarry({ pari, plis }, cartes), tours, `${pari}, ${plis} sur ${cartes}`);
+});
 test('Skull King, extension : Second, monstres, 7 et 8', () => {
   assert.equal(sk(3, 3, 7, { c14: 1, second: 1, monstre: 2 }, EXT), 60 + 10 + 30 + 40);
   assert.equal(sk(1, 1, 7, { huit: 1 }, EXT), 25);

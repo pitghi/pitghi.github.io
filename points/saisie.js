@@ -23,12 +23,13 @@ function Paris({ p, b, j, c }) {
   useLayoutEffect(() => { grille.current.querySelector('.actif')?.scrollIntoView({ block: 'nearest' }); }, [j.id]);
   const noter = (n) => maj(() => {
     b.saisies[j.id].pari = n;
+    delete b.saisies[j.id].harry;
     const x = prochain(p, b, j.id, (y) => b.saisies[y.id].pari != null);
     if (x) b.actif = x.id;
   });
   const changerCartes = (n) => maj(() => {
     b.cartes = n;
-    for (const s of Object.values(b.saisies)) { if (s.pari > n) s.pari = null; if (s.plis > n) s.plis = null; }
+    for (const s of Object.values(b.saisies)) { if (s.pari > n) s.pari = null; if (s.plis > n) s.plis = null; delete s.harry; }
   });
   return html`<div class="haut"><${Horizon} ext=${p.reglages.version === 'extension'} />
       ${reste ? html`<${Titre} nom=${j.nom} suite="ton pari ?" />` : html`<h1>Les paris sont faits</h1>`}</div>
@@ -46,21 +47,23 @@ function Paris({ p, b, j, c }) {
 function Skull({ p, b, j, s, r, c, corr }) {
   if (b.phase === 'paris' && !corr) return html`<${Paris} p=${p} b=${b} j=${j} c=${c} />`;
   const ok = s.pari != null && s.plis != null, x = ok || s.force != null ? M.scoreSkull(s, b.cartes, r) : null;
-  const poser = (k, v) => maj(() => { s[k] = v; s.force = null; });
+  const harry = s.harry || 0, tours = M.toursHarry(s, b.cartes);
+  const poser = (k, v) => maj(() => { s[k] = v; s.force = null; if (s.harry && !M.toursHarry(s, b.cartes).includes(s.harry)) s.harry = 0; });
   // Les bonus n'apparaissent que s'ils peuvent rapporter : pari exact, ou option choisie.
   const utiles = ok && (x.tenu || (r.comptage === 'rascal' ? x.ecart === 1 : r.bonusRates));
-  const jetons = utiles ? M.bonusSkull(r).filter((k) => x.tenu || !k.exact) : [], mis = Object.values(s.bonus).some(Boolean) || s.rascal;
-  const calcul = ok && [`${s.pari ? 'Plis' : 'Pari zéro'} : ${nb(x.base)}`, x.bonus && `bonus : ${nb(x.bonus)}`, x.mise && `Rascal : ${nb(x.mise)}`].filter(Boolean).join(', ');
+  const jetons = utiles ? M.bonusSkull(r).filter((k) => x.tenu || !k.exact) : [], mis = Object.values(s.bonus).some(Boolean) || s.rascal || harry;
+  const calcul = ok && [`${M.pariFinal(s) ? 'Plis' : 'Pari zéro'} : ${nb(x.base)}`, x.bonus && `bonus : ${nb(x.bonus)}`, x.mise && `Rascal : ${nb(x.mise)}`].filter(Boolean).join(', ');
   return html`<div class="haut"><${Horizon} ext=${r.version === 'extension'} /><${Titre} nom=${j.nom} suite="pari tenu ?" /></div>
     <div class="plan"><div class="parchemin">
-      <div class=${'ligne' + (corr ? '' : ' fixe')}><div><b>Pari</b> <span>${s.pari > 1 ? 'plis annoncés' : 'pli annoncé'}</span></div>${corr
-        ? html`<${Pas} nom="pari" valeur=${s.pari} min=${0} max=${b.cartes} faire=${(n) => poser('pari', n)} />` : html`<output class="dit">${s.pari ?? '?'}</output>`}</div>
+      <div class=${'ligne' + (corr ? '' : ' fixe')}><div><b>Pari</b> <span>${harry ? `${s.pari} annoncé${s.pari > 1 ? 's' : ''}, Harry ${plus(harry)}` : s.pari > 1 ? 'plis annoncés' : 'pli annoncé'}</span></div>${corr
+        ? html`<${Pas} nom="pari" valeur=${s.pari} min=${0} max=${b.cartes} faire=${(n) => poser('pari', n)} />` : html`<output class="dit">${M.pariFinal(s) ?? '?'}</output>`}</div>
       <h2>Plis <span>vraiment gagnés</span></h2>
       <${Pieces} nom=${`Plis ${de(j.nom)}`} max=${b.cartes} valeur=${s.plis} faire=${(n) => poser('plis', n)} />
-      ${ok && html`<h2>${utiles ? 'Bonus' : 'Bonus perdus'} ${mis ? html`<button class="lien" onClick=${() => maj(() => { s.bonus = {}; s.rascal = 0; s.force = null; })}>Effacer</button>` : utiles && html`<span>touche ce que tu as</span>`}</h2>
+      ${ok && html`<h2>${utiles ? 'Bonus' : 'Bonus perdus'} ${mis ? html`<button class="lien" onClick=${() => maj(() => { s.bonus = {}; s.rascal = 0; s.harry = 0; s.force = null; })}>Effacer</button>` : utiles && html`<span>touche ce que tu as</span>`}</h2>
       <div class="jetons">${jetons.map((k) => { const n = s.bonus[k.cle] || 0; return html`<button key=${k.cle} aria-pressed=${n > 0} aria-label=${`${k.dit}, ${plus(k.points)}${n ? `, ${n} compté` : ''}`} onClick=${() => poser('bonus', { ...s.bonus, [k.cle]: n >= k.max ? 0 : n + 1 })}>
           <b>${k.nom}${k.teintes && html`<i>${k.teintes.map((t) => html`<u style=${`background:${t}`}></u>`)}</i>`}</b><span>${n > 1 ? `${n} × ` : ''}${n > 1 ? nb(k.points) : plus(k.points)}</span></button>`; })}
-        <button aria-pressed=${s.rascal > 0} aria-label=${`Mise de Rascal : ${s.rascal || 0}`} onClick=${() => poser('rascal', s.rascal >= 20 ? 0 : (s.rascal || 0) + 10)}><b>Rascal</b><span>${s.rascal ? plus(x.tenu ? s.rascal : -s.rascal) : 'mise'}</span></button></div>`}
+        <button aria-pressed=${s.rascal > 0} aria-label=${`Mise de Rascal : ${s.rascal || 0}`} onClick=${() => poser('rascal', s.rascal >= 20 ? 0 : (s.rascal || 0) + 10)}><b>Rascal</b><span>${s.rascal ? plus(x.tenu ? s.rascal : -s.rascal) : 'mise'}</span></button>
+        <button disabled=${tours.length < 2} aria-pressed=${harry !== 0} aria-label=${`Harry le Géant : ${harry ? `pari ${plus(harry)}` : 'pari inchangé'}`} onClick=${() => poser('harry', tours[(tours.indexOf(harry) + 1) % tours.length])}><b>Harry</b><span>pari ${harry ? plus(harry) : '±1'}</span></button></div>`}
     </div></div>
     <${Pied} c=${c} message=${!ok ? 'Combien de plis ?' : x.tenu ? 'Pari tenu !' : 'Pari raté !'} calcul=${calcul || `${compte(b.cartes, 'carte')} dans cette manche`} total=${x ? nb(x.total) : ''} />`;
 }
