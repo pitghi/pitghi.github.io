@@ -203,6 +203,9 @@ export function vainqueurTrio(p, m) {
 // On rejoue tous les lancers dans l'ordre, tour en cours compris. 50 pile gagne, au-delà on retombe à 25,
 // trois lancers ratés de suite éliminent (ou remettent à zéro, en option). Quand il ne reste qu'une personne, elle gagne.
 // Les lancers notés après la fin ne comptent pas : corriger un vieux lancer peut donc terminer la partie plus tôt.
+// Une seule quille tombée : son numéro. Plusieurs : leur nombre. Aucune : zéro, c'est un raté.
+export const pointsMolkky = (q) => (q.length === 1 ? q[0] : q.length);
+
 export function deroule(p) {
   const etats = Object.fromEntries(p.joueurs.map((j) => [j.id, { score: 0, rates: 0, elimine: false, trop: false, dernier: null }])), lus = [];
   let gagnant = null;

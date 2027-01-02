@@ -118,7 +118,12 @@ export class Telephone {
   }
   async donne(lignes, l) { await this.quete(lignes); for (const [i, x] of l.entries()) { await this.prisesNains(x); if (i < l.length - 1) await this.suite(); } await this.valider(true); }
   async trio(qui, n) { await this.toucher(this.p.locator('.equipes li > button:first-child').nth(qui)); await this.toucher(this.p.locator('.douze button', { hasText: new RegExp(`^${n}$`) })); }
-  async lancer(n) { await this.toucher(n ? `.quilles button[aria-label="${n}"], .quilles button[aria-label^="${n},"]` : '.cta.rate'); }
+  async quilles(q) { for (const n of [q].flat()) await this.toucher(`.quilles button[aria-label="${n}"]`); }
+  async lancer(q) { // 0 : raté ; 7 : la quille 7, toute seule ; [3, 9, 5] : trois quilles
+    if (!q) return this.toucher('.cta.rate');
+    await this.quilles(q); return this.toucher('.cta.valider');
+  }
+  async tombees() { return this.p.evaluate(() => [...document.querySelectorAll('.quilles [aria-pressed=true]')].map((b) => +b.getAttribute('aria-label')).sort((a, b) => a - b)); }
 
   /* ----- ce qui s'affiche ----- */
 

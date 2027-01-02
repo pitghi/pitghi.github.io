@@ -195,9 +195,27 @@ test('Mölkky : partie calculée à la main', async (t) => {
   await t.lancer(12); assert.equal(await dit(), 'Camille marque 12, et passe à 12'); await t.lancer(0); assert.equal(await dit(), 'Hugo rate'); await t.lancer(7); assert.equal(await lu(t, '.ou'), 'Tour 2', 'les tours s’enchaînent sans quitter l’écran');
   await t.lancer(12); assert.match(await lu(t, '.viseur p'), /Une quille/); await t.lancer(0); assert.equal(await dit(), 'Hugo rate encore : dernière chance'); await t.lancer(12); await t.lancer(12); assert.equal(await lu(t, '.viseur p'), 'Encore un raté, et c’est l’élimination.');
   await t.lancer(0); assert.equal(await dit(), 'Hugo rate, et sort du jeu'); await t.lancer(12); await t.lancer(12); assert.equal(await t.titre(), 'Inès, à toi !', 'Hugo ne lance plus'); await t.lancer(12);
-  assert.equal(await lu(t, '.viseur p'), 'Il te faut 2, pile.'); assert.equal(await t.p.locator('.quilles button[aria-label="2, pour gagner"]').count(), 1); await t.lancer(3); assert.equal(await dit(), 'Camille dépasse 50 : retour à 25');
+  assert.equal(await lu(t, '.viseur p'), 'Il te faut 2, pile.'); assert.deepEqual(await t.tombees(), []); assert.equal(await t.p.evaluate(() => new Set([...document.querySelectorAll('.quilles svg')].map((x) => x.innerHTML.match(/r="28"[^>]*fill="([^"]+)"|fill="([^"]+)"[^>]*r="28"/)[0])).size), 1, 'celle qui ferait gagner ne se distingue pas');
+  await t.quilles([12, 2, 7]); assert.equal(await lu(t, '.cta.valider'), 'Retombe à 25'); await t.toucher('.cta.valider'); assert.equal(await dit(), 'Camille dépasse 50 : retour à 25');
   await t.toucher(t.bouton('Scores')); assert.deepEqual(await t.scores(), [{ rang: 1, nom: 'Inès', total: 43 }, { rang: 2, nom: 'Camille', total: 25 }, { rang: 3, nom: 'Hugo', total: 'éliminé' }]); assert.equal(await t.texteSuite(), 'Au tour d’Inès'); await t.suite(); await t.p.waitForSelector('.manche');
-  await t.lancer(7); await t.p.waitForSelector('.fini'); assert.equal(await t.titre(), 'Inès 50 pile !'); assert.deepEqual(await t.scores(), [{ rang: 2, nom: 'Camille', total: 25 }, { rang: 3, nom: 'Hugo', total: 'éliminé' }]);
+  await t.quilles([1, 2, 3, 4, 5, 6, 12]); assert.equal(await lu(t, '.cta.valider'), '50 pile !'); await t.toucher('.cta.valider'); await t.p.waitForSelector('.fini'); assert.equal(await t.titre(), 'Inès 50 pile !'); assert.deepEqual(await t.scores(), [{ rang: 2, nom: 'Camille', total: 25 }, { rang: 3, nom: 'Hugo', total: 'éliminé' }]);
+});
+
+test('Mölkky : on touche toutes les quilles tombées, puis on valide', async (t) => {
+  await t.aller('molkky'); await t.joueurs(Q); await t.partir(); const bouton = () => lu(t, '.cta.valider'), dit = () => lu(t, '.rappel span'), tour = () => lu(t, '.viseur p');
+  assert.deepEqual(await t.tombees(), [], 'rien n’est choisi d’avance'); assert.ok(await t.p.locator('.cta.valider').isDisabled()); assert.equal(await bouton(), 'Valider'); assert.equal(await dit(), 'Touche les quilles tombées.');
+  await t.quilles(9); assert.equal(await bouton(), '+9 points'); await t.quilles(12); assert.equal(await bouton(), '+2 points'); await t.quilles([1, 5]); assert.equal(await bouton(), '+4 points');
+  await t.quilles([9, 12, 5]); assert.equal(await bouton(), '+1 point', 'une quille touchée par erreur se relève'); await t.quilles(1); assert.ok(await t.p.locator('.cta.valider').isDisabled());
+  // Un coup d'œil aux règles ou une page rechargée ne relève pas les quilles, et changer de lanceur non plus.
+  await t.quilles([3, 10, 4]); await t.toucher(t.bouton('Règles')); await t.p.waitForSelector('.livret'); await t.toucher(t.bouton('Retour')); await t.p.waitForSelector('.manche'); assert.deepEqual(await t.tombees(), [3, 4, 10]); await t.p.reload(); assert.deepEqual(await t.tombees(), [3, 4, 10]);
+  await t.toucher(bande(t, 'Inès')); assert.equal(await t.titre(), 'Inès, à toi !'); assert.deepEqual(await t.tombees(), [3, 4, 10]); await t.toucher('.cta.valider'); assert.equal(await dit(), 'Inès marque 3, et passe à 3'); assert.equal(await t.titre(), 'Léo, à toi !'); assert.deepEqual(await t.tombees(), []); assert.ok(await t.p.locator('.cta.valider').isDisabled(), 'un second toucher ne note rien à Léo');
+  // « Raté » l'emporte sur une quille touchée par erreur. Annuler rend la main, sans rien de choisi.
+  await t.quilles(6); await t.toucher('.cta.rate'); assert.equal(await dit(), 'Léo rate'); assert.deepEqual(await t.tombees(), []); await t.quilles(8); await t.toucher(t.bouton('Annuler')); assert.equal(await t.titre(), 'Léo, à toi !'); assert.deepEqual(await t.tombees(), []);
+  await t.lancer([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]); assert.equal(await dit(), 'Léo marque 12, et passe à 12'); await t.lancer(11); await t.lancer([7, 8]); assert.equal(await lu(t, '.ou'), 'Tour 2'); await t.toucher(t.bouton('Scores')); assert.deepEqual(await t.totaux(), { Léo: 12, Camille: 11, Inès: 3, Hugo: 2 });
+  // En corrigeant, on retrouve les quilles de chaque lancer.
+  await t.toucher(t.bouton('Corriger le tour 1')); assert.deepEqual(await t.tombees(), [11]); assert.equal(await tour(), '11 points à ce tour.'); await t.toucher(bande(t, 'Hugo')); assert.deepEqual(await t.tombees(), [7, 8]); await t.quilles(9); assert.equal(await tour(), '3 points à ce tour.');
+  await t.quilles([7, 8, 9]); assert.equal(await tour(), 'Lancer raté.'); await t.toucher(t.bouton('Pas lancé')); assert.equal(await tour(), 'Aucun lancer noté.'); await t.quilles([5, 6]); assert.equal(await tour(), '2 points à ce tour.'); await t.toucher(t.bouton('Raté')); assert.equal(await tour(), 'Lancer raté.'); assert.deepEqual(await t.tombees(), []); await t.quilles(6); assert.equal(await tour(), '6 points à ce tour.');
+  await t.suite(); assert.deepEqual(await t.totaux(), { Léo: 12, Camille: 11, Hugo: 6, Inès: 3 });
 });
 
 for (const [graine, n, zero] of [[91, 2, false], [92, 5, false], [93, 4, true], [94, 12, false]]) test(`Mölkky au hasard : ${n} joueurs${zero ? ', retour à zéro' : ''}`, async (t) => {
@@ -205,7 +223,9 @@ for (const [graine, n, zero] of [[91, 2, false], [92, 5, false], [93, 4, true], 
   const lancers = (x) => (50 - x.score <= 12 && h.x() < 0.35 ? 50 - x.score : h.x() < (zero ? 0.5 : 0.28) ? 0 : h.entre(1, 12)); let d;
   for (d of molkkyAttendu(N, lancers, { zero })) {
     const ou = `tour ${d.tour}, ${N[d.i]}`; assert.equal(await t.titre(), `${N[d.i]}, à toi !`, ou); assert.equal(await lu(t, '.viseur b'), `${d.avant[d.i].score} sur 50`, ou); assert.equal(await lu(t, '.ou'), `Tour ${d.tour}`);
-    assert.deepEqual(await t.p.locator('.bande button').evaluateAll((l) => l.map((b) => [+b.querySelector('b').textContent, b.classList.contains('sorti')])), d.avant.map((x) => [x.score, x.sorti]), ou); await t.lancer(d.n);
+    assert.deepEqual(await t.p.locator('.bande button').evaluateAll((l) => l.map((b) => [+b.querySelector('b').textContent, b.classList.contains('sorti')])), d.avant.map((x) => [x.score, x.sorti]), ou);
+    if (!d.n) { await t.lancer(0); continue; }
+    await t.quilles(d.n > 1 && h.x() < 0.35 ? h.tirer([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], d.n) : d.n); const vers = d.avant[d.i].score + d.n; assert.equal(await lu(t, '.cta.valider'), vers > 50 ? 'Retombe à 25' : vers === 50 ? '50 pile !' : `+${d.n} point${d.n > 1 ? 's' : ''}`, ou); await t.toucher('.cta.valider');
   }
   await t.p.waitForSelector('.fini'); const g = d.apres[d.gagnant]; assert.equal(await t.titre(), `${N[d.gagnant]} ${g.score === 50 ? '50 pile' : 'reste debout'} !`); const fin = d.apres.map((x) => (x.sorti ? 'éliminé' : x.score));
   for (const x of await t.scores()) assert.equal(x.total, fin[N.indexOf(x.nom)], x.nom); assert.equal((await t.scores()).length, n - 1);
@@ -222,12 +242,13 @@ test('Mölkky : laisser passer quelqu’un, corriger un tour, recharger la page'
   await t.aller('molkky'); await t.joueurs(Q); await t.partir(); await t.toucher(bande(t, 'Inès')); assert.equal(await t.titre(), 'Inès, à toi !'); await t.lancer(4); assert.equal(await t.titre(), 'Léo, à toi !'); assert.ok(await bande(t, 'Inès').isDisabled(), 'Inès a déjà lancé'); await t.lancer(5); assert.equal(await t.titre(), 'Camille, à toi !'); await t.p.reload(); assert.equal(await t.titre(), 'Camille, à toi !'); await t.lancer(0);
   await t.lancer(11); assert.equal(await lu(t, '.ou'), 'Tour 2'); for (const n of [0, 12, 3, 3, 0]) await t.lancer(n); await t.toucher(t.bouton('Scores')); assert.deepEqual(await t.totaux(), { Hugo: 23, Léo: 8, Inès: 7, Camille: 'éliminé' });
   // Camille avait touché une quille au premier tour : elle revient dans la partie.
-  await t.toucher(t.bouton('Corriger le tour 1')); assert.equal(await lu(t, '.viseur p'), 'Lancer raté.'); await t.lancer(9); assert.equal(await lu(t, '.viseur p'), '9 points à ce tour.'); await t.toucher(bande(t, 'Léo')); await t.toucher(t.bouton('Pas lancé')); assert.equal(await lu(t, '.viseur p'), 'Aucun lancer noté.'); await t.suite();
+  await t.toucher(t.bouton('Corriger le tour 1')); assert.equal(await lu(t, '.viseur p'), 'Lancer raté.'); await t.quilles(9); assert.equal(await lu(t, '.viseur p'), '9 points à ce tour.'); await t.toucher(bande(t, 'Léo')); await t.toucher(t.bouton('Pas lancé')); assert.equal(await lu(t, '.viseur p'), 'Aucun lancer noté.'); await t.suite();
   assert.deepEqual(await t.totaux(), { Hugo: 23, Camille: 9, Inès: 7, Léo: 3 }); assert.equal(await t.texteSuite(), 'Au tour de Hugo'); await t.suite(); await t.lancer(12); await t.toucher(t.bouton('Scores')); assert.equal((await t.totaux()).Hugo, 35);
 });
 
 test('Mölkky, avec la vraie horloge : un doigt qui rebondit ne compte qu’une fois', async (t) => {
-  await t.aller('molkky'); await t.joueurs(Q); await t.partir(); await t.p.waitForTimeout(310); await t.p.evaluate(() => { for (let i = 0; i < 3; i++) document.querySelector('.quilles button').click(); }); assert.equal(await t.titre(), 'Hugo, à toi !'); await t.p.waitForTimeout(330); await t.toucher('.cta.rate'); assert.equal(await t.titre(), 'Inès, à toi !');
+  await t.aller('molkky'); await t.joueurs(Q); await t.partir(); await t.p.waitForTimeout(310); await t.p.evaluate(() => { for (let i = 0; i < 3; i++) document.querySelector('.quilles button').click(); }); assert.deepEqual(await t.tombees(), [7], 'la quille ne se relève pas aussitôt');
+  await t.p.evaluate(() => { document.querySelector('.cta.valider').click(); document.querySelector('.cta.valider').click(); document.querySelector('.cta.rate').click(); }); assert.equal(await t.titre(), 'Hugo, à toi !'); await t.p.waitForTimeout(330); await t.p.evaluate(() => { for (let i = 0; i < 3; i++) document.querySelector('.cta.rate').click(); }); assert.equal(await t.titre(), 'Inès, à toi !');
   const s = await t.sauvegarde(); assert.deepEqual(Object.values(s.parties.molkky.brouillon.saisies).map((x) => x.n), [7, 0, null, null]);
 }, { horloge: true });
 
@@ -237,6 +258,7 @@ test('Un doigt qui rebondit à la fin de la partie ne lance pas la revanche', as
     await t.aller('molkky'); if (!(await t.prenoms()).some((n) => n === 'Ana')) await t.joueurs(['Ana', 'Bob']); await t.partir(); for (const n of [5, 0, 5, 0, 6]) await t.lancer(n);
     await deuxFois('.cta.rate', ms); assert.equal(await t.titre(), 'Ana reste debout !', `${ms} ms`);
   }
+  await t.aller('molkky'); await t.partir(); for (const n of [12, 1, 12, 1, 12, 1, 12, 1]) await t.lancer(n); await t.quilles(2); await deuxFois('.cta.valider', 90); assert.equal(await t.titre(), 'Ana 50 pile !');
   // Même protection pour les premiers jeux, et pour le nom touché deux fois chez Skyjo.
   await t.aller('uno'); await t.partir(); await t.toucher(t.p.locator('.vainqueur button').first()); await t.taper(600); await deuxFois('.cta.suite', 90); assert.equal(await t.titre(), 'Ana passe 500 !');
   await t.aller('skyjo'); await t.partir(); await deuxFois('.vainqueur button:first-child', 90); assert.equal(await t.p.locator('.grille-12 .posee').count(), 0, 'aucune carte touchée'); await t.toucher('.tuiles button[aria-label="5"]'); assert.equal(await lu(t, '.pied .total'), '5');
@@ -270,6 +292,9 @@ test('Une partie commencée avant la mise à jour continue', async (t) => {
   await t.p.evaluate((x) => localStorage.setItem('gabin.points.1', JSON.stringify(x)), { v: 1, table: l, noms: ['Camille', 'Hugo'], reglages: { skull: { version: 'extension' } }, parties: { skull: { jeu: 'skull', debut: 1, joueurs: l, partis: [], reglages: { version: 'extension', format: 'classique', comptage: 'classique', bonusRates: false }, manches: [{ cartes: 1, saisies: { j0: s(1, 1), j1: s(0, 0) } }], sup: 0, arretee: false, brouillon: { actif: 'j1', phase: 'paris', cartes: 2, saisies: { j0: s(2, null), j1: s(null, null) } } } } });
   await t.p.reload(); assert.match(await lu(t, 'a.porte.skull'), /Manche 2 en cours/); await t.ouvrir('skull'); await t.toucher(t.bouton('Reprendre')); assert.equal(await t.titre(), 'Hugo, ton pari ?'); await t.toucher(t.bouton('Scores')); assert.deepEqual(await t.totaux(), { Camille: 20, Hugo: 10 });
   await t.aller('molkky'); assert.deepEqual(await t.prenoms(), ['Camille', 'Hugo']); await t.partir(); await t.lancer(3); assert.equal(await t.titre(), 'Hugo, à toi !');
+  await t.p.evaluate(() => { const S = JSON.parse(localStorage.getItem('gabin.points.1')), p = S.parties.molkky; p.manches = [{ file: ['j0', 'j1'], saisies: { j0: { n: 3 }, j1: { n: 9 } } }]; p.brouillon = { actif: 'j1', file: ['j0'], saisies: { j0: { n: 12 }, j1: { n: null } } }; localStorage.setItem('gabin.points.1', JSON.stringify(S)); });
+  await t.p.reload(); assert.equal(await t.titre(), 'Hugo, à toi !'); assert.deepEqual(await t.tombees(), []); await t.lancer([4, 5]); assert.equal(await lu(t, '.rappel span'), 'Hugo marque 2, et passe à 11'); for (let i = 0; i < 2; i++) await t.toucher(t.bouton('Annuler')); assert.equal(await t.titre(), 'Camille, à toi !'); await t.lancer(0);
+  await t.toucher(t.bouton('Scores')); await t.toucher(t.bouton('Corriger le tour 1')); assert.equal(await lu(t, '.viseur p'), '3 points à ce tour.'); assert.deepEqual(await t.tombees(), [], 'on ne sait pas quelles quilles'); await t.quilles(8); assert.equal(await lu(t, '.viseur p'), '8 points à ce tour.'); await t.suite(); assert.deepEqual(await t.totaux(), { Hugo: 9, Camille: 8 });
 });
 
 jouerTout(tests, /hasard|calculée/);

@@ -1,6 +1,6 @@
 // Compteur de points : le déroulé d'une partie (joueurs, manches, corrections) et la sauvegarde.
 // Pas d'affichage ici non plus.
-import { JEUX, saisieVide, cartesSkull, estSaisi, etat, deroule } from './moteur.js';
+import { JEUX, saisieVide, cartesSkull, estSaisi, etat, deroule, pointsMolkky } from './moteur.js';
 
 export const CLE = 'gabin.points.1';
 export const NOM_MAX = 16;
@@ -76,7 +76,7 @@ export function brouillonNeuf(p) {
   for (const j of p.joueurs) b.saisies[j.id] = saisieVide(p.jeu);
   if (p.jeu === 'skull') { b.phase = 'paris'; b.cartes = cartesSkull(p, p.manches.length); }
   if (p.jeu === 'nains') { b.phase = 'tuile'; b.tuile = []; }
-  if (p.jeu === 'molkky') b.file = [];
+  if (p.jeu === 'molkky') { b.file = []; b.q = []; } // q : les quilles déjà touchées, pour le lancer en cours
   if (['uno', 'skyjo', 'trio'].includes(p.jeu)) b.gagnant = null;
   return b;
 }
@@ -193,10 +193,12 @@ function boucler(p) {
   if (!finie) p.brouillon = brouillonNeuf(p);
 }
 
-export function lancer(p, n) {
+// `q` : les numéros des quilles tombées, aucune si c'est raté.
+export function lancer(p, q) {
   const j = lanceur(p), b = p.brouillon;
   if (!j) return;
-  b.saisies[j.id].n = n;
+  b.saisies[j.id] = { n: pointsMolkky(q), q };
+  b.q = [];
   b.file.push(j.id);
   // On continue dans l'ordre de la table : qui a laissé passer son tour est rappelé à la fin.
   const i = p.joueurs.indexOf(j), { etats } = deroule(p);
@@ -223,7 +225,8 @@ export function annulerLancer(p) {
     }
     const id = p.brouillon.file.pop();
     if (id == null || !p.joueurs.some((j) => j.id === id)) continue; // un joueur parti depuis
-    p.brouillon.saisies[id].n = null;
+    p.brouillon.saisies[id] = saisieVide('molkky');
+    p.brouillon.q = [];
     p.brouillon.actif = id;
     break;
   }

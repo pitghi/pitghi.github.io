@@ -421,15 +421,24 @@ test('Trio par équipes : on joue avec la personne d’en face, et les trios se 
 
 /* ---------- Mölkky ---------- */
 
-const molkky = (noms, lancers, r = {}) => { const p = P.creer('molkky', table(...noms), r); for (const n of lancers) P.lancer(p, n); return p; };
+const lancer = (p, n) => P.lancer(p, n ? [n] : []); // une seule quille, ou aucune
+const molkky = (noms, lancers, r = {}) => { const p = P.creer('molkky', table(...noms), r); for (const n of lancers) lancer(p, n); return p; };
 const scores = (p) => Object.values(M.totaux(p));
 
+test('Mölkky : une quille vaut son numéro, plusieurs valent leur nombre', () => {
+  for (let n = 1; n <= 12; n++) assert.equal(M.pointsMolkky([n]), n);
+  for (const [q, pts] of [[[], 0], [[12, 11], 2], [[1, 2], 2], [[7, 9, 8], 3], [[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], 12]]) assert.equal(M.pointsMolkky(q), pts, String(q));
+  const p = P.creer('molkky', table('Ana', 'Bob'), {}); assert.deepEqual(p.brouillon.q, []);
+  p.brouillon.q = [5, 9]; P.lancer(p, [5, 9]); assert.deepEqual([scores(p), p.brouillon.q, p.brouillon.saisies.a], [[2, 0], [], { n: 2, q: [5, 9] }], 'le lancer noté garde ses quilles, le suivant repart sans');
+  P.lancer(p, []); assert.deepEqual([p.manches[0].q, p.manches[0].saisies.b], [undefined, { n: 0, q: [] }]);
+  p.brouillon.q = [4]; P.annulerLancer(p); assert.deepEqual([P.lanceur(p).nom, p.brouillon.q, p.brouillon.saisies.b], ['Bob', [], { n: null }], 'rien ne reste choisi après une annulation');
+});
 test('Mölkky : 50 pile gagne, au-delà on retombe à 25', () => {
   let p = molkky(['Ana', 'Bob'], [12, 1, 12, 1, 12, 1, 12, 1]);
   assert.deepEqual(scores(p), [48, 4]); assert.equal(M.etat(p).finie, false); assert.equal(P.lanceur(p).nom, 'Ana');
-  P.lancer(p, 3); assert.deepEqual(scores(p), [25, 4], '48 + 3 : retour à 25'); assert.equal(M.deroule(p).etats.a.trop, true); assert.equal(M.classement(p)[0].dernier, 3);
+  lancer(p, 3); assert.deepEqual(scores(p), [25, 4], '48 + 3 : retour à 25'); assert.equal(M.deroule(p).etats.a.trop, true); assert.equal(M.classement(p)[0].dernier, 3);
   P.annulerLancer(p); assert.deepEqual(scores(p), [48, 4]); assert.equal(P.lanceur(p).nom, 'Ana');
-  P.lancer(p, 2);
+  lancer(p, 2);
   assert.deepEqual([scores(p), M.etat(p).finie, M.etat(p).gagnants[0].nom, p.brouillon, P.lanceur(p)], [[50, 4], true, 'Ana', null, null], 'la partie s’arrête sans attendre la fin du tour');
   P.annulerLancer(p); assert.deepEqual([scores(p), M.etat(p).finie, P.lanceur(p).nom], [[48, 4], false, 'Ana'], 'un dernier lancer mal tapé se rattrape');
 });
@@ -438,9 +447,9 @@ test('Mölkky : trois ratés de suite éliminent, la dernière personne debout g
   assert.deepEqual(M.deroule(p).etats.a, { score: 0, rates: 3, elimine: true, trop: false, dernier: 0 });
   assert.equal(M.classement(p)[2].nom, 'Ana'); assert.equal(M.classement(p)[2].dernier, 0);
   assert.equal(M.deroule(p).etats.b.rates, 2); assert.equal(P.lanceur(p).nom, 'Bob', 'Ana ne lance plus');
-  P.lancer(p, 4); assert.equal(M.deroule(p).etats.b.rates, 0, 'un lancer réussi efface les ratés');
-  assert.equal(P.lanceur(p).nom, 'Cléo'); P.lancer(p, 0); assert.equal(P.lanceur(p).nom, 'Bob', 'tour bouclé à deux');
-  P.lancer(p, 0); P.lancer(p, 0); P.lancer(p, 0); P.lancer(p, 0);
+  lancer(p, 4); assert.equal(M.deroule(p).etats.b.rates, 0, 'un lancer réussi efface les ratés');
+  assert.equal(P.lanceur(p).nom, 'Cléo'); lancer(p, 0); assert.equal(P.lanceur(p).nom, 'Bob', 'tour bouclé à deux');
+  lancer(p, 0); lancer(p, 0); lancer(p, 0); lancer(p, 0);
   assert.deepEqual([M.etat(p).finie, M.etat(p).gagnants.map((x) => x.nom), scores(p)], [true, ['Bob'], [0, 9, 10]], 'Cléo a plus de points, mais elle est éliminée');
   assert.deepEqual(M.classement(p).map((x) => [x.nom, x.rang, x.elimine]), [['Bob', 1, false], ['Cléo', 2, true], ['Ana', 3, true]]);
 });
@@ -450,11 +459,11 @@ test('Mölkky : en option, trois ratés remettent à zéro', () => {
 });
 test('Mölkky : passer son tour, arriver, partir, revenir', () => {
   const p = molkky(['Ana', 'Bob', 'Cléo'], [1]);
-  p.brouillon.actif = 'c'; P.lancer(p, 3); // Bob est parti chercher à boire
+  p.brouillon.actif = 'c'; lancer(p, 3); // Bob est parti chercher à boire
   assert.equal(P.lanceur(p).nom, 'Bob'); assert.equal(p.manches.length, 0);
-  P.lancer(p, 2); assert.deepEqual([p.manches.length, p.manches[0].file, P.lanceur(p).nom], [1, ['a', 'c', 'b'], 'Ana']);
-  P.annulerLancer(p); assert.deepEqual([p.manches.length, P.lanceur(p).nom, scores(p)], [0, 'Bob', [1, 0, 3]]); P.lancer(p, 2);
-  P.lancer(p, 10); P.retirer(p, 'b'); P.accorder(p); assert.equal(P.lanceur(p).nom, 'Cléo'); P.lancer(p, 4);
+  lancer(p, 2); assert.deepEqual([p.manches.length, p.manches[0].file, P.lanceur(p).nom], [1, ['a', 'c', 'b'], 'Ana']);
+  P.annulerLancer(p); assert.deepEqual([p.manches.length, P.lanceur(p).nom, scores(p)], [0, 'Bob', [1, 0, 3]]); lancer(p, 2);
+  lancer(p, 10); P.retirer(p, 'b'); P.accorder(p); assert.equal(P.lanceur(p).nom, 'Cléo'); lancer(p, 4);
   assert.deepEqual([p.manches.length, P.lanceur(p).nom, M.totaux(p)], [2, 'Ana', { a: 11, c: 7 }]);
   P.ajouter(p.joueurs, 'bob', 12, p.partis); P.accorder(p); assert.deepEqual(M.totaux(p), { a: 11, c: 7, b: 2 });
   P.retirer(p, 'b'); P.accorder(p); P.annulerLancer(p); assert.deepEqual([P.lanceur(p).nom, M.totaux(p)], ['Cléo', { a: 11, c: 3 }]);
@@ -462,7 +471,7 @@ test('Mölkky : passer son tour, arriver, partir, revenir', () => {
 test('Mölkky : corriger un vieux lancer peut finir la partie, ou la rouvrir', () => {
   const p = molkky(['Ana', 'Bob'], [12, 1, 12, 1, 12, 1, 11, 1, 1, 1]); assert.deepEqual(scores(p), [48, 5]);
   P.corriger(p, 0); p.correction.saisies.a.n = 2; P.enregistrerCorrection(p); assert.deepEqual(scores(p), [38, 5]); assert.equal(P.lanceur(p).nom, 'Ana');
-  P.lancer(p, 12); assert.equal(M.etat(p).finie, true); assert.equal(p.brouillon, null);
+  lancer(p, 12); assert.equal(M.etat(p).finie, true); assert.equal(p.brouillon, null);
   P.corriger(p, 0); p.correction.saisies.a.n = 3; P.enregistrerCorrection(p);
   assert.deepEqual([scores(p), M.etat(p).finie, P.lanceur(p).nom], [[25, 5], false, 'Ana'], '51 : retour à 25, la partie continue');
   const q = molkky(['Ana', 'Bob'], [12, 1, 12, 1, 12, 1, 12, 1, 1, 1, 0, 5]);
@@ -533,7 +542,8 @@ test('Recoupement : 20 000 manches de Skyjo et du Roi des Nains, 3 000 parties d
     while (gagne < 0 && garde++ < 600) {
       while (out[i]) i = (i + 1) % nb;
       assert.equal(P.lanceur(p).id, ids[i]);
-      const n = h(3) ? 1 + h(12) : 0; P.lancer(p, n);
+      const q = []; if (h(3)) for (let m = h(2) ? 1 : 2 + h(11); m; m--) { let c; do c = 1 + h(12); while (q.includes(c)); q.push(c); }
+      let n = 0, seule; for (seule of q) n++; if (n === 1) n = seule; P.lancer(p, q);
       if (n === 0) { rt[i]++; if (rt[i] === 3) { rt[i] = 0; if (k % 3) out[i] = true; else sc[i] = 0; } } else { rt[i] = 0; sc[i] = sc[i] + n > 50 ? 25 : sc[i] + n; }
       if (sc[i] === 50) gagne = i; else if (out.filter((x) => !x).length === 1) gagne = out.indexOf(false);
       assert.deepEqual(scores(p), sc); assert.equal(M.etat(p).finie, gagne >= 0);
