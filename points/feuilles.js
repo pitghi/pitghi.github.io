@@ -12,13 +12,14 @@ export function Joueurs({ jeu, fermer }) {
   // Avant de partir, on accepte autant de prénoms que le jeu en permet avec son extension : elle se choisit juste après.
   const place = p ? max : JEUX[jeu].max({ version: 'extension' });
   const [texte, setTexte] = useState(''), [mot, setMot] = useState('');
-  const champ = useRef();
+  const champ = useRef(), table = useRef();
   useLayoutEffect(() => { if (!l.length) champ.current.focus(); }, []); // personne encore : le clavier s'ouvre tout de suite
   const noter = () => { if (p) { accorder(p); S.table = p.joueurs.map((j) => ({ ...j })); } S.noms = retenir(S.noms, l); };
   const ajoute = (t) => {
     const { refus, ajoutes } = maj(() => { const r = ajouter(l, t, place, p ? p.partis : []); noter(); return r; });
     const doubles = refus.filter((x) => x.raison === 'double').map((x) => x.nom), trop = refus.filter((x) => x.raison === 'complet').map((x) => x.nom);
     setMot(doubles.length ? `${liste(doubles)} : déjà dans la liste. Ajoute une initiale.` : trop.length ? `${place} joueurs au maximum ici.` : '');
+    if (ajoutes.length) requestAnimationFrame(() => table.current?.lastElementChild?.scrollIntoView({ block: 'end' })); // le dernier venu se voit toujours
     if (ajoutes.length || !refus.length) setTexte(''); else setTexte(refus.map((x) => x.nom).join(', '));
     return !refus.length;
   };
@@ -30,9 +31,9 @@ export function Joueurs({ jeu, fermer }) {
         autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck=${false} enterkeyhint="next" />
       <button type="submit" class="cta" onPointerDown=${(e) => e.preventDefault()}>Ajouter</button>
     </form>
-    <p class="mot" role="status">${mot || (l.length < min ? `Il faut au moins ${min} joueurs.` : l.length > place ? `${place} joueurs au maximum ici : il y en a ${l.length}.` : l.length > max ? `Au-delà de ${max} joueurs, il faut l’extension.` : '')}</p>
+    <p class="mot" role="status">${mot || (l.length < min ? `Il faut au moins ${min} joueurs.` : l.length > place ? `${place} joueurs au maximum ici : il y en a ${l.length}.` : l.length > max ? `Au-delà de ${max} joueurs, il faut l’extension.` : `${l.length} joueurs`)}</p>
     ${connus.length > 0 && l.length < place && html`<div class="connus" role="group" aria-label="Prénoms déjà utilisés">${connus.map((n) => html`<button onClick=${() => ajoute(n)}>${n}</button>`)}</div>`}
-    <ul class="table">${l.map((j, i) => html`<li key=${j.id}>
+    <ul class="table" ref=${table}>${l.map((j, i) => html`<li key=${j.id}>
       <button class="carre" aria-label=${`Monter ${j.nom}`} disabled=${!i} onClick=${() => maj(() => { l.splice(i - 1, 0, l.splice(i, 1)[0]); noter(); })}><${Monter} /></button>
       <${Nom} l=${l} j=${j} noter=${noter} dire=${setMot} />
       <button class="carre" aria-label=${`Retirer ${j.nom}`} disabled=${!!p && l.length <= min} onClick=${() => maj(() => { if (p) retirer(p, j.id); else l.splice(i, 1); if (p) accorder(p); S.table = (p ? p.joueurs : l).map((x) => ({ ...x })); })}><${Croix} /></button>

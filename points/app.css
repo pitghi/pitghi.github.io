@@ -370,21 +370,22 @@ h1:focus,h2:focus{outline:0}
 /* ---------- Panneaux ---------- */
 
 .feuille{width:100%;max-width:min(480px,100vw);max-height:calc(100dvh - 12px);margin:auto auto 0;padding:0;border:0;border-radius:calc(min(var(--rayon),20px) + 4px) calc(min(var(--rayon),20px) + 4px) 0 0;background:var(--feuille);color:var(--feuille-encre);font-size:18px;font-weight:600;overscroll-behavior:contain;animation:monter .22s ease-out}
-.feuille.haute{height:calc(100dvh - 12px)}
+.feuille.haute{height:calc(100dvh - 12px);margin:12px auto auto;max-height:none}
 .feuille::backdrop{background:#000000a6}
 @keyframes monter{from{transform:translateY(40px);opacity:0}}
 .feuille-corps{padding:14px 24px calc(22px + var(--bas-sur))}
-.feuille header{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px}
+.feuille header{position:sticky;top:0;z-index:3;margin:-14px -24px 0;padding:14px 24px 0;background:var(--feuille);display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:62px}
 .feuille h2{margin:0;font-size:31px;line-height:1.05}
 .ok{min-width:64px;height:44px;padding:0 18px;border-radius:min(var(--rayon),22px);background:var(--cta);color:var(--cta-encre);font-size:19px;font-weight:800}
 .confirme{margin:6px 0 18px}
 .feuille .pave{margin-bottom:16px;gap:8px}.feuille .pave button{height:clamp(46px,7.6dvh,60px)}
 .affiche{display:block;margin:0 0 10px;font-family:var(--titre);font-size:72px;line-height:1.1;text-align:center}.uno .affiche{font-style:italic;font-weight:900}
-.ajout{display:flex;gap:8px;margin-top:10px}
+.ajout{position:sticky;top:62px;z-index:2;display:flex;gap:8px;padding:10px 0 6px;background:var(--feuille)}
+.table li{scroll-margin:166px 0 16px}
 .feuille input{min-width:0;height:50px;border:2px solid var(--feuille-encre);border-radius:min(var(--rayon),14px);padding:0 14px;background:transparent;font-size:18px;font-weight:700;-webkit-appearance:none;appearance:none}
 .feuille input::placeholder{color:inherit;opacity:.6}
 .ajout input{flex:1}.ajout .cta{width:auto;height:50px;padding:0 18px;box-shadow:none;border-radius:min(var(--rayon),14px)}
-.mot{min-height:26px;margin:6px 0 2px;font-size:16px;line-height:1.3;font-weight:700}
+.mot{position:sticky;top:128px;z-index:2;min-height:30px;margin:0;padding:2px 0 6px;background:var(--feuille);font-size:16px;line-height:1.3;font-weight:700}
 .connus{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 .connus button{min-height:44px;padding:0 14px;border-radius:min(var(--rayon),22px);background:var(--doux);font-weight:700}
 .connus button::before{content:"+ "}

@@ -78,6 +78,14 @@ export function Barre({ jeu, ou, retour, scores = true, regles = true }) {
 export function Feuille({ titre, fermer, haute, ok = 'OK', children }) {
   const ref = useRef();
   useLayoutEffect(() => { const d = ref.current; d.showModal(); return () => d.close(); }, []);
+  // Sur iPhone, le clavier recouvre la page sans la réduire : le panneau s'arrête donc là où commence le clavier.
+  useLayoutEffect(() => {
+    const v = window.visualViewport, d = ref.current;
+    if (!haute || !v) return undefined;
+    const caler = () => { if (v.scale > 1.01) return; d.style.height = `${Math.max(240, v.height - 12)}px`; d.style.marginTop = `${v.offsetTop + 12}px`; };
+    caler(); v.addEventListener('resize', caler); v.addEventListener('scroll', caler);
+    return () => { v.removeEventListener('resize', caler); v.removeEventListener('scroll', caler); };
+  }, []);
   return html`<dialog class=${'feuille' + (haute ? ' haute' : '')} aria-label=${titre} ref=${ref}
     onCancel=${(e) => { e.preventDefault(); fermer(); }} onClick=${(e) => e.target === ref.current && fermer()}>
     <div class="feuille-corps"><header><h2 tabindex="-1" autofocus>${titre}</h2>${ok && html`<button class="ok" onClick=${fermer}>${ok}</button>`}</header>${children}</div>
