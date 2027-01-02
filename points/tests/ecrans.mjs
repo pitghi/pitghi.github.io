@@ -13,7 +13,7 @@ import { ETATS, TABLE } from './etats.mjs';
 // trios gagnés sont de petits jetons ; sur 320 points de large, les grilles de nombres et les prénoms de 15 lettres sont serrés.
 const ADMIS = {
   'flip-saute': /^axe color-contrast/, 'trio-trios6': /^petite touche 30x44 button « Enlever le trio/,
-  '320 uno-compter': /^petite touche 33x45/, '320 uno-chacun': /^petite touche 33x45/, '320 nains-compter': /^petite touche 30x44/, '320 skull-paris9': /^texte coupé span « (Anne-Charlotte|Maximilien-Alex) »/,
+  '320 uno-compter': /^petite touche 33x45/, '320 uno-chacun': /^petite touche 33x45/, '320 uno-lourd': /^petite touche 33x45/, '320 nains-compter': /^petite touche 30x44/, '320 skull-paris9': /^texte coupé span « (Anne-Charlotte|Maximilien-Alex) »/,
 };
 const admis = (quoi, ou) => { const [, ecran, , largeur] = ou.match(/^(\S+)( \S+)?@(\d+)/); return [ecran, `${largeur} ${ecran}`].some((k) => ADMIS[k]?.test(quoi)); };
 

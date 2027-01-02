@@ -27,7 +27,9 @@ const skull = (r) => {
     'À force égale, la première carte posée gagne, même s’il n’y a que des fuites. Sirène, pirate et Skull King dans le même pli : la sirène gagne.',
     'Si le pli s’ouvre sur une fuite, la carte suivante fixe la couleur. S’il s’ouvre sur un pirate, une sirène ou le Skull King, il n’y a pas de couleur à suivre.'] },
     { titre: 'Les points', corps: rascal
-      ? ['Décompte de Rascal : tout le monde joue 10 points par carte distribuée, quel que soit son pari.', { t: [['Pari exact', 'Tout'], ['Un pli d’écart', 'La moitié'], ['Deux plis d’écart ou plus', '0']] }]
+      ? ['Décompte de Rascal : tout le monde joue 10 points par carte distribuée, quel que soit son pari.', { t: [['Pari exact', 'Tout'], ['Un pli d’écart', 'La moitié'], ['Deux plis d’écart ou plus', '0']] },
+        'En option, une fois les paris faits, chacun choisit : chevrotine, main ouverte, ou boulet de canon, poing fermé. La chevrotine se compte comme ci-dessus. Au boulet, c’est 15 points par carte distribuée si le pari est exact, et rien du tout sinon, bonus compris.',
+        'Pour noter un boulet, touche « Boulet » quand tu comptes les plis.']
       : [{ t: [['Pari tenu', '20 par pli'], ['Pari raté', '−10 par pli d’écart'], ['Pari zéro tenu', '10 par carte distribuée'], ['Pari zéro raté', '−10 par carte distribuée']] }] },
     { titre: 'Les bonus', corps: [
       rascal ? 'Ils comptent en entier si le pari est exact, et pour moitié à un pli d’écart.' : r.bonusRates ? 'Dans cette partie, ils comptent même si le pari est raté.' : 'Ils comptent seulement si ton pari est tenu.',

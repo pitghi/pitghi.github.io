@@ -68,16 +68,13 @@ gagnés, puis les bonus, qui ne s'affichent que s'ils rapportent.
 | À deux, avec Barbe Grise, le fantôme | ses plis ne sont à personne : pas d'alerte | P1 Skull King à deux |
 | Manches plus courtes | réglage « Manches » : les formats du livret | C cartes distribuées |
 | Décompte de Rascal | réglage « Décompte » | C décompte de Rascal |
+| Décompte de Rascal, avec l'option du livret : chevrotine ou boulet de canon | bouton « Boulet », à côté du pari, avant ou après les plis | C boulet de canon, P1 tirer au boulet |
 | Égalité après la dernière manche | une manche de départage est proposée | C manche de départage |
 | La table garde les bonus d'un pari raté | réglage « Bonus quand le pari est raté » | C bonus gardés |
 
 À traiter :
 
-1. **Décompte de Rascal, boulet de canon.** Le livret 2022 (p. 17 et 18) laisse
-   chacun choisir à chaque manche : chevrotine, main ouverte (ce que l'app
-   compte), ou boulet de canon, poing fermé : 15 points par carte si le pari est
-   exact, zéro sinon. Impossible à noter aujourd'hui.
-2. **Nombre impair de Butins.** Une alliance paie deux personnes, donc le total
+1. **Nombre impair de Butins.** Une alliance paie deux personnes, donc le total
    des Butins comptés est pair quand les deux paris sont tenus. L'app ne dit rien
    si une seule des deux l'a noté. À vérifier avec le cas où l'allié a raté son
    pari avant d'ajouter une alerte.
@@ -93,7 +90,7 @@ On touche qui a fini, puis les cartes qui restent aux autres, une par une.
 | Une personne pose sa dernière carte | son prénom, puis les cartes des autres ; 20 par action, 50 par Joker | C valeur des cartes, P1 partie en 500 |
 | Plusieurs fois la même carte | la toucher plusieurs fois, le compte s'affiche dessus | P1 partie en 500 |
 | Les autres piochent à cause de la dernière carte (+2, +4) | leurs cartes piochées comptent aussi : on les touche | rien de particulier à tester |
-| On s'est trompé de gagnant | « Changer », avant de compter les cartes | P1 partie en 500 |
+| On s'est trompé de gagnant | « Changer », à tout moment, même en corrigeant la manche : les cartes comptées suivent | P1 on s'est trompé de gagnant, P1 les mains déjà comptées |
 | Une carte de trop | « Annuler » | P1 partie en 500 |
 | Chacun garde ses points, le plus petit total gagne | réglage « Qui marque ? » | C chacun garde, P1 Uno au hasard |
 | Autre objectif que 500 | réglage, ou un nombre tapé | P1 Uno au hasard |
@@ -104,9 +101,6 @@ On touche qui a fini, puis les cartes qui restent aux autres, une par une.
    facultatifs, et beaucoup de familles ne comptent que les victoires. L'app
    oblige à compter les cartes. Trio sait déjà le faire : même idée, un toucher
    sur la personne qui a fini.
-2. **Mauvais gagnant, remarqué trop tard.** « Changer » disparaît dès la première
-   carte comptée. Il faut alors tout annuler, carte par carte, alors que l'app
-   sait déjà passer le tas à la bonne personne.
 
 ## 6 qui prend
 
@@ -139,14 +133,10 @@ On touche les cartes qu'on a devant soi à la fin de la manche.
 | Sept numéros différents | les 15 points s'ajoutent tout seuls | C Flip 7, P1 partie en 200 |
 | Gelé, trois cartes d'un coup, seconde chance | rien de plus : on compte ce qui reste devant soi | rien de particulier à tester |
 | Que des cartes bonus, aucun numéro | les bonus seuls suffisent | P1 partie en 200 |
+| Finir sans aucune carte : un Stop reçu d'entrée, par exemple | « Aucune carte » | P1 sans aucune carte |
 | Égalité au-dessus de 200 | on rejoue une manche | C à égalité en tête, P1 égalité au-dessus |
 
-À traiter :
-
-1. **Finir sans aucune carte.** Un Stop reçu d'entrée, par exemple. Le bouton
-   reste éteint tant qu'on n'a rien touché : il faut ruser avec le « 0 »,
-   « Doublon » ou « Taper le score ». Il faudrait un « Aucune carte », comme
-   « Plus une seule » à Skyjo.
+Rien à traiter.
 
 ## Flip 7 Vengeance
 
@@ -159,12 +149,10 @@ Comme Flip 7, avec les malus des autres devant soi.
 | Le Zéro : tout est perdu, sauf avec un Flip 7 | toucher le 0 | C le Zéro |
 | Cartes volées, échangées, défaussées | rien de plus : on compte ce qui reste devant soi | rien de particulier à tester |
 | Sans pitié : scores négatifs, 15 points retirés à quelqu'un | réglage « Mode », puis « Tes 15 points » | C Sans pitié, P1 sans pitié |
+| On s'est fait voler ou défausser sa dernière carte | « Aucune carte » | P1 sans aucune carte |
 | On s'est trompé partout | « Tout effacer » | P1 manches calculées |
 
-À traiter :
-
-1. **Finir sans aucune carte.** Plus fréquent qu'à Flip 7, puisqu'on peut se
-   faire voler ou défausser sa dernière carte. Même correction.
+Rien à traiter.
 
 ## Skyjo, base et extension
 

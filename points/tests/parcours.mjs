@@ -56,7 +56,8 @@ for (const [nom, reglages, opt, graine, ext] of [['base, 6 joueurs', [], {}, 11,
       if (d === 0 || (opt.rascal && d === 1) || opt.gardes) for (const [k, max] of Object.entries({ c14: 3, n14: 1, sirene: 2, pirate: ext ? 7 : 6, roi: 1, ...(ext ? { second: 1, monstre: 3 } : {}), ...(d === 0 ? { butin: 2, ...(ext ? { huit: 4, sept: 4 } : {}) } : {}) })) if (h.x() < 0.18) bonus[k] = h.entre(1, max);
       // Une fois sur quatre, le pari tenu ou raté est le résultat d'un changement de Harry.
       const veut = p && h.x() < 0.25 ? h.un([-1, 1]) : 0, harry = pari - veut < 0 || pari - veut > c ? 0 : veut;
-      return { pari: pari - harry, harry, plis: p, bonus, mise: h.x() < 0.15 ? h.un([10, 20]) : 0 };
+      const boulet = !!opt.rascal && h.x() < 0.3; if (boulet && d) for (const k in bonus) delete bonus[k]; // un boulet raté ne laisse aucun bonus à noter
+      return { pari: pari - harry, harry, plis: p, bonus, boulet, mise: h.x() < 0.15 ? h.un([10, 20]) : 0 };
     });
     await t.mancheSkull(l); tot = somme(tot, l.map((x) => skullAttendu(x, c, opt)));
     const lu = await t.totaux(), fin = i === cartes.length - 1;
@@ -127,6 +128,21 @@ test('Skull King à deux : les plis du fantôme ne sont à personne', async (t) 
   await t.paris([2, 1]); await t.suite(); await t.plis({ plis: 2 }); await t.suite(); await t.plis({ plis: 1 }); await t.suite(); assert.equal(await t.alerte(), '1 pli de trop');
 });
 
+// Une règle en option du livret, page 20 : il fallait multiplier de tête et taper le score.
+test('Skull King, décompte de Rascal : tirer au boulet de canon', async (t) => {
+  const total = () => t.p.locator('.pied .total').innerText(), tire = () => t.p.locator('.boulet').getAttribute('aria-pressed'), jetons = () => t.p.locator('.jetons button').count();
+  await t.aller('skull'); await t.joueurs(Q.slice(0, 3)); await t.partir(); await t.paris([0, 1, 0]); await t.suite(); assert.ok(!(await t.existe('.boulet')), 'n’existe pas au décompte classique'); for (const n of [0, 1, 0]) { await t.plis({ plis: n }); await t.suite(); }
+  await t.toucher(t.bouton('Retour')); await t.regler('De Rascal', 'Attaque éclair'); await t.toucher(t.bouton('Scores')); await t.suite(); await t.paris([3, 1, 0]); await t.suite();
+  // Le boulet s'annonce avant de jouer : il se note avant les plis, et se reprend.
+  assert.equal(await tire(), 'false', 'rien de choisi d’avance'); await t.toucher('.boulet'); await t.plis({ plis: 3 }); assert.equal(await tire(), 'true'); assert.equal(await total(), '75'); await t.toucher('.boulet'); assert.equal(await total(), '50'); await t.toucher('.boulet'); await t.toucher('.jetons button[aria-label^="Pirate"]'); assert.equal(await total(), '105'); await t.suite();
+  // À un pli d'écart : la moitié à la chevrotine, rien au boulet, et plus de bonus à noter. Harry peut encore tout sauver.
+  assert.equal(await tire(), 'false'); await t.plis({ plis: 2 }); assert.equal(await total(), '25'); assert.equal(await jetons(), 7); await t.toucher('.boulet'); assert.equal(await total(), '0'); assert.equal(await jetons(), 2); await t.harry(1); assert.equal(await total(), '75'); await t.suite();
+  await t.plis({ plis: 0 }); assert.equal(await total(), '50'); await t.valider(); assert.deepEqual(await t.totaux(), { Camille: 115, Hugo: 85, Inès: 60 });
+  // Le boulet reste noté quand on corrige, et ne compte plus si on change de décompte.
+  await t.toucher(t.bouton('Corriger la manche 2')); assert.equal(await tire(), 'true'); await t.toucher('.boulet'); await t.suite(); assert.deepEqual(await t.totaux(), { Camille: 90, Hugo: 85, Inès: 60 });
+  await t.toucher(t.bouton('Retour')); await t.regler('Classique'); await t.toucher(t.bouton('Scores')); assert.deepEqual(await t.totaux(), { Camille: 100, Hugo: 60, Inès: 60 });
+});
+
 /* ================= Uno ================= */
 
 test('Uno : partie en 500 calculée à la main', async (t) => {
@@ -139,6 +155,20 @@ test('Uno : partie en 500 calculée à la main', async (t) => {
   await t.toucher(t.p.locator('.vainqueur button', { hasText: 'Hugo' })); assert.ok(await t.p.locator('.cta.suite').isDisabled(), 'pas de manche vide'); await t.taper(294); await t.valider(); assert.equal((await t.totaux()).Hugo, 499); assert.ok(await t.existe('.encours')); await t.suite();
   await t.mancheUno('Hugo', ['1']); assert.equal(await t.titre(), 'Hugo passe 500 !'); assert.equal(await t.p.locator('.grande-carte b').innerText(), '500');
   assert.deepEqual(await t.scores(), [{ rang: 2, nom: 'Camille', total: 46 }, { rang: 3, nom: 'Inès', total: 0 }, { rang: 3, nom: 'Léo', total: 0 }]);
+});
+
+// « Changer » disparaissait à la première carte : il fallait tout annuler, carte par carte, pour désigner la bonne personne.
+test('Uno : on s’est trompé de gagnant, et on le voit après avoir compté', async (t) => {
+  const fini = (n) => t.toucher(t.p.locator('.vainqueur button', { hasText: n })), total = () => t.p.locator('.pied .total').innerText();
+  await t.aller('uno'); await t.joueurs(Q); await t.partir(); await fini('Léo'); await t.pileUno(['9', '+2', 'Joker']); await t.toucher(t.bouton('Changer')); await fini('Hugo'); assert.match(await t.titre(), /^Hugo a fini/); assert.equal(await total(), '79', 'les cartes comptées suivent');
+  await t.toucher(t.bouton('Changer')); await fini('Hugo'); assert.equal(await total(), '79', 'la même personne : rien ne bouge'); await t.pileUno(['5']); await t.valider(); assert.deepEqual(await t.totaux(), { Hugo: 84, Camille: 0, Inès: 0, Léo: 0 });
+  await t.toucher(t.bouton('Corriger la manche 1')); await t.toucher(t.bouton('Changer')); await fini('Inès'); await t.suite(); assert.deepEqual(await t.totaux(), { Inès: 84, Camille: 0, Hugo: 0, Léo: 0 }, 'même une fois la manche validée');
+});
+
+test('Uno, chacun pour soi : en changeant de gagnant, les mains déjà comptées restent', async (t) => {
+  const fini = (n) => t.toucher(t.p.locator('.vainqueur button', { hasText: n }));
+  await t.aller('uno'); await t.joueurs(Q.slice(0, 3)); await t.regler('Chacun pour soi'); await t.partir(); await fini('Camille'); await t.pileUno(['9']); await t.suite(); await t.pileUno(['Joker']);
+  await t.toucher(t.bouton('Changer')); await fini('Hugo'); assert.match(await t.titre(), /^Camille/); assert.equal(await t.p.locator('.pied .total').innerText(), '·'); await t.pileUno(['3']); await t.valider(); assert.deepEqual(await t.totaux(), { Hugo: 0, Camille: 3, Inès: 50 });
 });
 
 test('Uno au hasard : chacun pour soi, objectif 150 tapé, le plus petit gagne', async (t) => {
@@ -209,6 +239,18 @@ for (const graine of [41, 42]) test(`Flip 7 au hasard (${graine})`, async (t) =>
     for (const [i, n] of N.entries()) if (n in lu) assert.equal(lu[n], tot[i], JSON.stringify(l[i])); assert.equal(await t.existe('.fini'), fin); if (fin) return; await t.suite();
   }
   assert.fail('partie sans fin');
+});
+
+// Un Stop reçu d'entrée, ou à Vengeance une dernière carte volée : il ne reste rien devant soi, et la manche se valide quand même.
+test('Flip 7 et Vengeance : finir la manche sans aucune carte', async (t) => {
+  const pied = async () => (await t.p.locator('.pied .mots').innerText()).replace(/\s+/g, ' ').trim(), total = () => t.p.locator('.pied .total').innerText();
+  for (const jeu of ['flip', 'veng']) {
+    await t.aller(jeu); if (jeu === 'flip') await t.joueurs(Q.slice(0, 3)); await t.partir(); await t.cartes({ n: ['5', '9'] }); assert.equal(await t.p.getByRole('button', { name: 'Aucune carte' }).count(), 0, 'inutile quand on a des cartes'); await t.suite();
+    assert.ok(await t.p.locator('.cta.suite').isDisabled()); await t.toucher(t.bouton('Aucune carte')); assert.equal(await pied(), 'Aucune carte pas de point cette fois Annuler'); assert.equal(await total(), '0');
+    await t.toucher(t.bouton('Annuler')); assert.equal(await total(), '·'); assert.ok(await t.p.locator('.cta.suite').isDisabled(), 'on s’est ravisé'); await t.toucher(t.bouton('Aucune carte')); await t.cartes({ n: ['8'] }); assert.equal(await total(), '8', 'finalement une carte'); await t.cartes({ n: ['8'] });
+    await t.toucher(t.bouton('Aucune carte')); await t.suite(); await t.cartes({ n: ['12'] }); await t.valider(); assert.deepEqual(await t.totaux(), { Camille: 14, Hugo: 0, Inès: 12 });
+    await t.toucher(t.bouton('Corriger la manche 1')); await t.toucher(t.p.locator('.bande button', { hasText: 'Hugo' })); assert.equal(await pied(), 'Aucune carte pas de point cette fois Annuler'); await t.cartes({ n: ['3'] }); await t.suite(); assert.deepEqual(await t.totaux(), { Camille: 14, Hugo: 3, Inès: 12 });
+  }
 });
 
 /* ================= Flip 7 Vengeance ================= */

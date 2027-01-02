@@ -80,6 +80,17 @@ test('Skull King, décompte de Rascal', () => {
   assert.equal(sk(3, 4, 7, { butin: 1 }, RAS), 35, 'une alliance demande deux paris exacts');
   assert.equal(sk(3, 4, 7, {}, RAS, 20), 15);
 });
+test('Skull King, décompte de Rascal : le boulet de canon', () => {
+  const tir = (pari, plis, cartes, bonus = {}, rascal = 0, harry = 0, r = RAS) => M.scoreSkull({ pari, plis, bonus, rascal, harry, boulet: true, force: null }, cartes, r).total;
+  // L'exemple du livret français 2022, page 20 : 6 cartes, un pari de 3, à la chevrotine puis au boulet.
+  assert.deepEqual([sk(3, 3, 6, {}, RAS), sk(3, 2, 6, {}, RAS), tir(3, 3, 6), tir(3, 2, 6), tir(3, 4, 6)], [60, 30, 90, 0, 0]);
+  assert.equal(tir(0, 0, 7), 105); assert.equal(tir(3, 5, 7), 0);
+  assert.equal(tir(3, 3, 6, { pirate: 1, c14: 1, butin: 1 }), 90 + 60, 'les bonus comptent en entier');
+  assert.equal(tir(3, 4, 6, { pirate: 1, c14: 1 }), 0, 'à un pli d’écart, les bonus sont perdus aussi');
+  assert.deepEqual([tir(3, 3, 6, {}, 20), tir(3, 4, 6, {}, 20)], [110, -20], 'la mise du pirate Rascal suit toujours le pari');
+  assert.equal(tir(3, 4, 6, {}, 0, 1), 90, 'Harry peut sauver le tir');
+  assert.equal(tir(3, 3, 6, {}, 0, 0, SK), 60, 'sans le décompte de Rascal, le boulet n’existe pas');
+});
 test('Skull King : cartes distribuées selon les joueurs et le format', () => {
   const p = (n, r) => ({ jeu: 'skull', joueurs: Array(n).fill(0), reglages: { ...SK, ...r } });
   const suite = (n, r) => Array.from({ length: M.nbManchesSkull(p(n, r)) }, (_, i) => M.cartesSkull(p(n, r), i)).join(' ');
