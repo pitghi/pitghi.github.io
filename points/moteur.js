@@ -49,8 +49,13 @@ export function cartesSkull(partie, index) {
 
 export const nbManchesSkull = (partie) => (FORMATS_SKULL[partie.reglages.format] || FORMATS_SKULL.classique).length + (partie.sup || 0);
 
+// Harry le Géant, un pouvoir en option : qui gagne un pli avec lui peut changer son pari de 1. On garde le pari annoncé à côté.
+export const pariFinal = (s) => (s.pari == null ? null : s.pari + (s.harry || 0));
+// Ce que donne chaque toucher sur « Harry » : d'abord le sens qui rapproche des plis gagnés, puis l'autre, puis plus rien.
+export const toursHarry = (s, cartes) => (s.plis ? [0, ...(s.plis < s.pari ? [-1, 1] : [1, -1]).filter((n) => s.pari + n >= 0 && s.pari + n <= cartes)] : [0]);
+
 export function scoreSkull(s, cartes, r) {
-  const ecart = Math.abs(s.pari - s.plis), tenu = ecart === 0;
+  const pari = pariFinal(s), ecart = Math.abs(pari - s.plis), tenu = ecart === 0;
   // `exacts` : butin, 7 et 8 de l'extension, qui ne comptent qu'avec un pari exact, dans tous les modes.
   let captures = 0, exacts = 0;
   for (const b of bonusSkull(r)) {
@@ -65,7 +70,7 @@ export function scoreSkull(s, cartes, r) {
     base = tenu ? 10 * cartes : ecart === 1 ? 5 * cartes : 0;
     bonus = tenu ? captures + exacts : ecart === 1 ? captures / 2 : 0;
   } else {
-    base = s.pari === 0 ? (tenu ? 10 : -10) * cartes : tenu ? 20 * s.pari : -10 * ecart;
+    base = pari === 0 ? (tenu ? 10 : -10) * cartes : tenu ? 20 * pari : -10 * ecart;
     bonus = tenu ? captures + exacts : r.bonusRates ? captures : 0;
   }
   const total = base + bonus + mise;

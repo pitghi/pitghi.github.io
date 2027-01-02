@@ -46,8 +46,8 @@ const skull = (r) => {
       ['Will le Bandit', 'Pioche 2 cartes, puis défausse-en 2.'],
       ['Rascal le Flambeur', 'Mise 0, 10 ou 20 points. Tu les gagnes si ton pari est tenu, tu les perds sinon.'],
       ['Juanita Jade', 'Regarde les cartes qui n’ont pas été distribuées.'],
-      ['Harry le Géant', 'Change ton pari de 1, en plus ou en moins. Pour le noter, touche « Paris » en haut de l’écran.'],
-    ] }] },
+      ['Harry le Géant', 'Change ton pari de 1, en plus ou en moins.'],
+    ] }, 'Pour noter la mise de Rascal ou le pari changé par Harry, touche leur nom quand tu comptes les plis.'] },
     ...(ext ? [{ titre: 'L’extension', corps: ['Ajoute les 7, les 8, les 0/14, le 15 joker et Mary Thorne. Les autres cartes sont au choix.', { c: [
       ['7 et 8 ajoutés', 'Un de chaque par couleur. Dans tes plis, un 8 ajoute 5 points et un 7 en enlève 5, si ton pari est tenu.'],
       ['0/14', 'Un par couleur. Dis « 0 » ou « 14 » en le posant. En 14, il ne donne pas de bonus.'],
