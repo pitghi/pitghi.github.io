@@ -76,6 +76,31 @@ test('Skull King : cartes distribuées selon les joueurs et le format', () => {
   assert.equal(suite(9, { version: 'extension' }), '1 2 3 4 5 6 7 8 9 10');
   assert.equal(suite(4, { format: 'paires' }), '2 2 4 4 6 6 8 8 10 10');
   assert.equal(suite(4, { format: 'courte' }), '6 7 8 9 10');
+  assert.equal(suite(4, { format: 'eclair' }), '5 5 5 5 5');
+  assert.equal(suite(4, { format: 'tourbillon' }), '9 9 7 7 5 5 3 3 1 1');
+  assert.equal(suite(4, { format: 'barrage' }), '10 10 10 10 10 10 10 10 10 10');
+  assert.equal(suite(8, { format: 'barrage' }), '8 8 8 8 8 8 8 8 8 8');
+  assert.equal(suite(4, { format: 'inconnu' }), '1 2 3 4 5 6 7 8 9 10', 'un réglage inconnu ne bloque pas la partie');
+});
+
+test('Les exemples chiffrés imprimés dans les livrets officiels', () => {
+  // Skull King, livret français 2022, pages 14 à 19
+  assert.equal(sk(3, 3, 5), 60, 'Félix mise 3 et remporte 3 plis');
+  assert.equal(sk(2, 4, 6), -20, 'Pauline mise 2 mais remporte 4 plis');
+  assert.equal(sk(0, 0, 7), 70, 'Suzie mise zéro à la 7e manche');
+  assert.equal(sk(0, 2, 9), -90, 'Félix mise zéro à la 9e manche et remporte 2 plis');
+  assert.equal(sk(1, 1, 4, { c14: 1, roi: 1 }), 20 + 10 + 40, 'Pippa prend le 14 jaune et capture Skull King avec sa sirène');
+  for (const mise of [0, 3, 1, 5]) assert.equal(sk(mise, mise, 5, {}, RAS), 50, 'Rascal : 5 cartes valent 50 points, quelle que soit la mise');
+  for (const mise of [0, 1, 2]) assert.equal(sk(mise, mise, 3, {}, RAS), 30, 'Rascal, exemple A');
+  assert.deepEqual([sk(1, 1, 4, {}, RAS), sk(0, 1, 4, {}, RAS), sk(4, 2, 4, {}, RAS)], [40, 20, 0], 'Rascal, exemple B');
+  // Flip 7, livret français 2.0 (juin 2026), et un bonus seul : livret américain 3.1
+  const c = [3, 11, 5, 7, 10];
+  assert.deepEqual([fl(c), fl(c, ['×2']), fl(c, ['+10']), fl([...c, 9, 4])], [36, 72, 46, 64]);
+  assert.deepEqual([fl([11, 5, 12], ['+4']), fl([], ['+4']), fl([], ['×2'])], [32, 4, 0]);
+  // Flip 7 Vengeance, livrets français et américain (2026)
+  const v = [4, 5, 7, 10, 11];
+  assert.deepEqual([ve(v), ve(v, ['÷2']), ve(v, ['−4']), ve([3, ...v, 9])], [37, 18, 33, 64]);
+  assert.equal(ve([1, 2, 4, 7, 9, 12, 13], ['÷2', '−4']), 35, '48, puis 24, puis 20, puis 35');
 });
 
 test('Uno : valeur des cartes', () => {
@@ -83,7 +108,7 @@ test('Uno : valeur des cartes', () => {
   assert.equal(u('7', '3', 'plus2', 'joker').total, 80);
   assert.equal(u('inversion', 'passe', 'plus2').total, 60);
   assert.equal(u('joker', 'plus4').total, 100);
-  assert.equal(u('special').total, 40);
+  assert.equal(u('special').total, 50, 'Changement de main et Joker personnalisable valent autant que les autres Jokers');
   assert.equal(u('0').total, 0);
   assert.equal(u(...'0123456789').total, 45);
   assert.deepEqual([u('9', '8', 'passe', 'inversion', 'plus4')].map((x) => [x.chiffres, x.actions, x.jokers, x.nb]), [[17, 40, 50, 5]]);

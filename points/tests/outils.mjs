@@ -106,7 +106,7 @@ export function skullAttendu({ pari, plis, bonus = {}, mise = 0 }, cartes, { ras
   if (d === 0) return (pari === 0 ? 10 * cartes : 20 * pari) + captures + reste + mise;
   return (pari === 0 ? -10 * cartes : -10 * d) + (gardes ? captures : 0) - mise;
 }
-export const unoAttendu = (pile) => pile.reduce((a, c) => a + (/^\d$/.test(c) ? +c : c.startsWith('Joker spécial') ? 40 : c.startsWith('Joker') ? 50 : 20), 0);
+export const unoAttendu = (pile) => pile.reduce((a, c) => a + (/^\d$/.test(c) ? +c : c.includes('Joker') ? 50 : 20), 0);
 export function flipAttendu({ n = [], m = [], saute }) {
   if (saute) return 0;
   let t = 0; for (const c of n) t += +c;

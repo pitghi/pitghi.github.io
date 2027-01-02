@@ -38,14 +38,15 @@ test('Skull King : dix manches calculées à la main', async (t) => {
   await t.toucher(t.bouton('Revanche')); assert.equal(await t.titre(), 'Camille, ton pari ?'); assert.equal(await t.p.locator('.ou').innerText(), '1 sur 10');
 });
 
-for (const [nom, reglages, opt, graine, ext] of [['base, 6 joueurs', [], {}, 11, false], ['extension, 9 joueurs, 5 manches', ['5 manches'], {}, 12, true], ['décompte de Rascal, extension', ['De Rascal', '5 manches'], { rascal: true }, 13, true], ['bonus gardés, manches paires', ['Gardés', '10 manches paires'], { gardes: true }, 14, false]]) test(`Skull King au hasard : ${nom}`, async (t) => {
+const FORMATS = { 'Prêt au combat': [6, 7, 8, 9, 10], 'Attaque éclair': [5, 5, 5, 5, 5], 'Pas d’impair': [2, 2, 4, 4, 6, 6, 8, 8, 10, 10], Tourbillon: [9, 9, 7, 7, 5, 5, 3, 3, 1, 1] };
+for (const [nom, reglages, opt, graine, ext] of [['base, 6 joueurs', [], {}, 11, false], ['extension, 9 joueurs, Prêt au combat', ['Prêt au combat'], {}, 12, true], ['décompte de Rascal, extension', ['De Rascal', 'Attaque éclair'], { rascal: true }, 13, true], ['bonus gardés, Pas d’impair', ['Gardés', 'Pas d’impair'], { gardes: true }, 14, false], ['Tourbillon, 3 joueurs', ['Tourbillon'], {}, 15, false]]) test(`Skull King au hasard : ${nom}`, async (t) => {
   const h = hasard(graine), N = ['Ana', 'Bob', 'Chloé', 'David', 'Élise', 'Farid', 'Gaëlle', 'Hélène', 'Ivo'].slice(0, graine === 12 ? 9 : graine === 11 ? 6 : 3);
   await t.aller('skull'); await t.joueurs([N.join(', ')]);
   if (graine === 12) { assert.match(await t.p.locator('.trop').innerText(), /8 joueurs au maximum sans l’extension/); await t.toucher('.quai > .cta'); assert.equal(await t.alerte(), 'Qui joue ?', 'on ne part pas à 9 sans extension'); await t.toucher('.ok'); }
   if (ext) { await t.toucher(t.p.locator('.choix button', { hasText: 'extension' })); assert.ok(!(await t.existe('.trop'))); }
   if (reglages.length) await t.regler(...reglages);
   await t.partir();
-  const cartes = reglages.includes('5 manches') ? [6, 7, 8, 9, 10] : reglages.includes('10 manches paires') ? [2, 2, 4, 4, 6, 6, 8, 8, 10, 10] : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+  const cartes = FORMATS[reglages.at(-1)] || [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
   let tot = N.map(() => 0);
   for (const [i, c] of cartes.entries()) {
     assert.equal(await t.p.locator('.pas output').innerText(), String(c));
@@ -93,14 +94,14 @@ test('Uno : partie en 500 calculée à la main', async (t) => {
   await t.toucher(t.p.locator('.vainqueur button', { hasText: 'Camille' })); await t.pileUno(['9', '9', '8', '0', 'Passe ton tour', '5']); assert.equal(await t.p.locator('.total').innerText(), '51');
   await t.toucher(t.bouton('Annuler la dernière carte')); assert.equal(await t.p.locator('.total').innerText(), '46'); await t.valider(); assert.equal((await t.totaux()).Camille, 46); await t.suite();
   // Erreur de gagnant : le tas suit la bonne personne.
-  await t.toucher(t.p.locator('.vainqueur button', { hasText: 'Léo' })); await t.toucher(t.bouton('Changer')); await t.toucher(t.p.locator('.vainqueur button', { hasText: 'Hugo' })); await t.pileUno(['Joker spécial', '5']); await t.valider(); assert.deepEqual(await t.totaux(), { Hugo: 195, Camille: 46, Inès: 0, Léo: 0 }); await t.suite();
-  await t.toucher(t.p.locator('.vainqueur button', { hasText: 'Hugo' })); assert.ok(await t.p.locator('.cta.suite').isDisabled(), 'pas de manche vide'); await t.taper(304); await t.valider(); assert.equal((await t.totaux()).Hugo, 499); assert.ok(await t.existe('.encours')); await t.suite();
+  await t.toucher(t.p.locator('.vainqueur button', { hasText: 'Léo' })); await t.toucher(t.bouton('Changer')); await t.toucher(t.p.locator('.vainqueur button', { hasText: 'Hugo' })); await t.pileUno(['Autre Joker', '5']); await t.valider(); assert.deepEqual(await t.totaux(), { Hugo: 205, Camille: 46, Inès: 0, Léo: 0 }); await t.suite();
+  await t.toucher(t.p.locator('.vainqueur button', { hasText: 'Hugo' })); assert.ok(await t.p.locator('.cta.suite').isDisabled(), 'pas de manche vide'); await t.taper(294); await t.valider(); assert.equal((await t.totaux()).Hugo, 499); assert.ok(await t.existe('.encours')); await t.suite();
   await t.mancheUno('Hugo', ['1']); assert.equal(await t.titre(), 'Hugo passe 500 !'); assert.equal(await t.p.locator('.grande-carte b').innerText(), '500');
   assert.deepEqual(await t.scores(), [{ rang: 2, nom: 'Camille', total: 46 }, { rang: 3, nom: 'Inès', total: 0 }, { rang: 3, nom: 'Léo', total: 0 }]);
 });
 
 test('Uno au hasard : chacun pour soi, objectif 150 tapé, le plus petit gagne', async (t) => {
-  const h = hasard(21), N = ['Ana', 'Bob', 'Chloé', 'David', 'Élise'], C = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '+2', 'Inversion', 'Passe ton tour', 'Joker', 'Joker +4', 'Joker spécial'];
+  const h = hasard(21), N = ['Ana', 'Bob', 'Chloé', 'David', 'Élise'], C = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '+2', 'Inversion', 'Passe ton tour', 'Joker', 'Joker +4', 'Autre Joker'];
   await t.aller('uno'); await t.joueurs(N); await t.toucher('.reglages'); await t.toucher(t.p.locator('.reglage button', { hasText: 'Chacun pour soi' })); await t.toucher(t.bouton('Autre'));
   for (const c of '150') await t.toucher(t.p.locator('dialog .pave button', { hasText: new RegExp(`^${c}$`) })); await t.toucher(t.p.locator('dialog .cta', { hasText: 'Valider' })); assert.match(await t.p.locator('.reglage.court').innerText(), /150/); await t.toucher('.ok'); await t.partir();
   let tot = N.map(() => 0);
