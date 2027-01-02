@@ -29,7 +29,7 @@ export function Pied({ c, message, calcul, total, children, lien }) {
     <div class="bilan">
       <div class="mots"><div role="status"><strong>${force ? 'Score tapé' : message}</strong><span>${force ? 'à la main' : calcul}</span></div>
         ${lien || html`<button class="lien" onClick=${force ? effacer : taper}>${force ? 'Revenir au calcul' : 'Taper le score'}</button>`}</div>
-      <button class=${'total' + (String(total).length > 3 ? ' long' : '')} aria-label=${`Total : ${total}. Taper un autre score`} onClick=${taper}>${total}</button>
+      ${total !== '' && html`<button class=${'total' + (String(total).length > 3 ? ' long' : '')} aria-label=${`Total : ${total}. Taper un autre score`} onClick=${taper}>${total}</button>`}
     </div>
     <button class="cta suite" disabled=${!st.pret} onClick=${st.faire}>${st.texte}</button>
   </footer>`;

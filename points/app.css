@@ -184,6 +184,7 @@ button.total{min-width:48px;text-align:right}
 .parchemin{position:relative;padding:2px 16px 12px;background:#F3E7CE;color:#08232A;border-radius:5px 12px 4px 10px;box-shadow:0 7px 0 #08232A}
 .ligne{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:clamp(50px,calc(15dvh - 50px),70px);border-bottom:2px solid #CDB993}
 .ligne b{font-size:20px;line-height:1.1;font-weight:800}.ligne span{display:block;font-size:16px;line-height:1.2;font-weight:500}
+.ligne.fixe{min-height:clamp(48px,7.4dvh,64px)}.ligne.fixe span{display:inline;margin-left:3px}.ligne .dit{font-family:var(--titre);font-size:40px;line-height:1}
 .parchemin h2{display:flex;align-items:center;gap:6px;min-height:28px;font-size:20px}.parchemin h2 span{font-size:16px;font-weight:500}.parchemin h2 .lien{margin-left:auto}
 .pas{display:flex;align-items:center}
 .pas button{width:44px;height:44px;display:grid;place-items:center;border-radius:22px;background:#CDB993;color:#08232A}
@@ -195,7 +196,6 @@ button.total{min-width:48px;text-align:right}
 .parchemin .pieces .vide{background:#E9D3A0;box-shadow:inset -2px -3px 0 #D3B878}
 .pieces .choisie{outline:3px solid #08232A;outline-offset:1px}
 .pied .pieces .choisie{outline-color:#F3E7CE}
-.parchemin [data-pari=true]:not(.choisie){outline:3px solid #C22E28;outline-offset:1px}
 .jetons{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .jetons button{min-height:46px;padding:3px 2px;border:2px solid #08232A;border-radius:6px;line-height:1.1}
 .jetons b{display:block;font-size:15px;font-weight:800;white-space:nowrap}.jetons i{display:inline-flex;gap:2px;margin-left:4px;vertical-align:-1px}.jetons u{width:8px;height:14px;border-radius:2px;box-shadow:0 0 0 1px #F3E7CE}.jetons span{font-size:15px;font-weight:700}

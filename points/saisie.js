@@ -13,8 +13,9 @@ import { Molkky } from './molkky.js';
 
 /* ---------- Skull King ---------- */
 
-const Pieces = ({ max, valeur, pari, faire, nom }) => html`<div class="pieces" role="group" aria-label=${nom}>${suite(max + 1).map((n) => html`<button
-  class=${valeur == null ? '' : n === valeur ? 'choisie' : n && n < valeur ? 'pleine' : 'vide'} data-pari=${n === pari} aria-pressed=${n === valeur} onClick=${() => faire(n)}>${n}</button>`)}</div>`;
+// Aucune pièce ne se distingue tant qu'on n'a rien touché : entourer le pari le faisait passer pour un choix déjà fait.
+const Pieces = ({ max, valeur, faire, nom }) => html`<div class="pieces" role="group" aria-label=${nom}>${suite(max + 1).map((n) => html`<button
+  class=${valeur == null ? '' : n === valeur ? 'choisie' : n && n < valeur ? 'pleine' : 'vide'} aria-pressed=${n === valeur} onClick=${() => faire(n)}>${n}</button>`)}</div>`;
 
 function Paris({ p, b, j, c }) {
   const mis = p.joueurs.filter((x) => b.saisies[x.id].pari != null), total = mis.reduce((a, x) => a + b.saisies[x.id].pari, 0);
@@ -38,7 +39,7 @@ function Paris({ p, b, j, c }) {
     <footer class="pied">
       <p class="compte" role="status">${reste ? `${total} ${total > 1 ? 'plis annoncés' : 'pli annoncé'}, ${b.cartes} à prendre` : total === b.cartes ? 'Autant de plis annoncés que de cartes.' : total > b.cartes ? `${compte(total - b.cartes, 'pli')} de trop : ça va se battre.` : `${compte(b.cartes - total, 'pli')} dont personne ne veut.`}</p>
       <${Pieces} nom=${`Pari ${de(j.nom)}`} max=${b.cartes} valeur=${b.saisies[j.id].pari} faire=${noter} />
-      <button class="cta suite" disabled=${reste > 0} onClick=${() => { maj(() => { b.phase = 'plis'; b.actif = p.joueurs[0].id; }); scrollTo(0, 0); }}>${reste ? `Encore ${compte(reste, 'pari')}` : 'Compter les plis'}</button>
+      <button class="cta suite" disabled=${reste > 0} onClick=${() => { maj(() => { b.phase = 'plis'; b.actif = (p.joueurs.find((x) => !M.estSaisi(p, b, x.id)) || p.joueurs[0]).id; }); scrollTo(0, 0); }}>${reste ? `Encore ${compte(reste, 'pari')}` : 'Compter les plis'}</button>
     </footer>`;
 }
 
@@ -52,15 +53,16 @@ function Skull({ p, b, j, s, r, c, corr }) {
   const calcul = ok && [`${s.pari ? 'Plis' : 'Pari zéro'} : ${nb(x.base)}`, x.bonus && `bonus : ${nb(x.bonus)}`, x.mise && `Rascal : ${nb(x.mise)}`].filter(Boolean).join(', ');
   return html`<div class="haut"><${Horizon} ext=${r.version === 'extension'} /><${Titre} nom=${j.nom} suite="pari tenu ?" /></div>
     <div class="plan"><div class="parchemin">
-      <div class="ligne"><div><b>Pari</b> <span>plis annoncés</span></div><${Pas} nom="pari" valeur=${s.pari} min=${0} max=${b.cartes} faire=${(n) => poser('pari', n)} /></div>
+      <div class=${'ligne' + (corr ? '' : ' fixe')}><div><b>Pari</b> <span>${s.pari > 1 ? 'plis annoncés' : 'pli annoncé'}</span></div>${corr
+        ? html`<${Pas} nom="pari" valeur=${s.pari} min=${0} max=${b.cartes} faire=${(n) => poser('pari', n)} />` : html`<output class="dit">${s.pari ?? '?'}</output>`}</div>
       <h2>Plis <span>vraiment gagnés</span></h2>
-      <${Pieces} nom=${`Plis ${de(j.nom)}`} max=${b.cartes} valeur=${s.plis} pari=${s.pari} faire=${(n) => poser('plis', n)} />
+      <${Pieces} nom=${`Plis ${de(j.nom)}`} max=${b.cartes} valeur=${s.plis} faire=${(n) => poser('plis', n)} />
       ${ok && html`<h2>${utiles ? 'Bonus' : 'Bonus perdus'} ${mis ? html`<button class="lien" onClick=${() => maj(() => { s.bonus = {}; s.rascal = 0; s.force = null; })}>Effacer</button>` : utiles && html`<span>touche ce que tu as</span>`}</h2>
       <div class="jetons">${jetons.map((k) => { const n = s.bonus[k.cle] || 0; return html`<button key=${k.cle} aria-pressed=${n > 0} aria-label=${`${k.dit}, ${plus(k.points)}${n ? `, ${n} compté` : ''}`} onClick=${() => poser('bonus', { ...s.bonus, [k.cle]: n >= k.max ? 0 : n + 1 })}>
           <b>${k.nom}${k.teintes && html`<i>${k.teintes.map((t) => html`<u style=${`background:${t}`}></u>`)}</i>`}</b><span>${n > 1 ? `${n} × ` : ''}${n > 1 ? nb(k.points) : plus(k.points)}</span></button>`; })}
         <button aria-pressed=${s.rascal > 0} aria-label=${`Mise de Rascal : ${s.rascal || 0}`} onClick=${() => poser('rascal', s.rascal >= 20 ? 0 : (s.rascal || 0) + 10)}><b>Rascal</b><span>${s.rascal ? plus(x.tenu ? s.rascal : -s.rascal) : 'mise'}</span></button></div>`}
     </div></div>
-    <${Pied} c=${c} message=${!ok ? 'Combien de plis ?' : x.tenu ? 'Pari tenu !' : 'Pari raté !'} calcul=${calcul || `${compte(b.cartes, 'carte')} dans cette manche`} total=${x ? nb(x.total) : '·'} />`;
+    <${Pied} c=${c} message=${!ok ? 'Combien de plis ?' : x.tenu ? 'Pari tenu !' : 'Pari raté !'} calcul=${calcul || `${compte(b.cartes, 'carte')} dans cette manche`} total=${x ? nb(x.total) : ''} />`;
 }
 
 /* ---------- Uno ---------- */
