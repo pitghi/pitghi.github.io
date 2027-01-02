@@ -93,13 +93,13 @@ const REGLAGES = {
 // Le résumé d'une ligne sous les joueurs, à l'écran de lancement.
 export const resume = (jeu, r) => ({
   skull: () => [{ classique: '10 manches', courte: 'Prêt au combat', eclair: 'Attaque éclair', paires: 'Pas d’impair', tourbillon: 'Tourbillon', barrage: 'Tir de barrage' }[r.format], r.comptage === 'rascal' ? 'décompte de Rascal' : r.bonusRates ? 'bonus gardés' : 'décompte classique'],
-  uno: () => [`Premier à ${r.cible}`, r.comptage === 'chacun' && 'chacun pour soi'],
-  six: () => [`Fin à ${r.cible} têtes`],
-  flip: () => [`Premier à ${r.cible}`],
-  veng: () => [`Premier à ${r.cible}`],
-  skyjo: () => [`Fin à ${r.cible} points`],
+  uno: () => [`premier à ${r.cible}`, r.comptage === 'chacun' && 'chacun pour soi'],
+  six: () => [`fin à ${r.cible} têtes`],
+  flip: () => [`premier à ${r.cible}`],
+  veng: () => [`premier à ${r.cible}`],
+  skyjo: () => [`fin à ${r.cible} points`],
   nains: () => [r.cible > 1 ? `${r.cible} donnes` : 'une donne'],
-  trio: () => [r.equipes ? 'par équipes' : 'chacun pour soi', r.cible ? `premier à ${r.cible} manches` : 'sans limite'],
+  trio: () => [r.equipes ? 'par équipes' : 'chacun pour soi', r.cible && `premier à ${r.cible} manches`],
   molkky: () => [r.rates === 'zero' ? 'trois ratés, retour à zéro' : 'trois ratés, éliminé'],
 }[jeu]().filter(Boolean).join(', '));
 

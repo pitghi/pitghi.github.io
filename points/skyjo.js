@@ -1,7 +1,7 @@
 // Skyjo : qui a fini, puis les cartes de chacun. On touche les cartes, ou on tape leur somme.
 import { html } from './preact-htm.js';
 import * as M from './moteur.js';
-import { S, maj, nb, s as compte } from './communs.js';
+import { S, maj, figer, nb, s as compte } from './communs.js';
 import { Titre, Facons, Chiffres, suite } from './pieces.js';
 import { Svg, Ciel } from './dessins.js';
 import { ETOILE, teinteSkyjo, signe } from './decors.js';
@@ -13,7 +13,7 @@ const style = (v) => { const [c, e] = teinteSkyjo(v); return `--c:${c};--e:${e}`
 export function Skyjo({ p, b, j, s, r, c }) {
   const g = p.joueurs.find((x) => x.id === b.gagnant);
   if (!g || b.choix) return html`<h1>Qui a fini en premier ?</h1><p class="aide">Ses points doublent si quelqu’un fait aussi bien ou mieux.</p>
-    <div class="plan vainqueur">${p.joueurs.map((x, i) => html`<button key=${x.id} aria-pressed=${x.id === b.gagnant} style=${style(['0', '7', '3', '12'][i % 4])} onClick=${() => { maj(() => { b.gagnant = x.id; b.choix = false; if (!M.estSaisi(p, b, x.id)) b.actif = x.id; }); scrollTo(0, 0); }}>${x.nom}</button>`)}</div>`;
+    <div class="plan vainqueur">${p.joueurs.map((x, i) => html`<button key=${x.id} aria-pressed=${x.id === b.gagnant} style=${style(['0', '7', '3', '12'][i % 4])} onClick=${() => { figer(); maj(() => { b.gagnant = x.id; b.choix = false; if (!M.estSaisi(p, b, x.id)) b.actif = x.id; }); scrollTo(0, 0); }}>${x.nom}</button>`)}</div>`;
   const x = M.scoreSkyjo(s), total = S.facons.skyjo === 'total' ? !s.c.length : !!s.force, plein = s.c.length >= M.GRILLE_SKYJO;
   const poser = (cartes) => maj(() => { s.c = cartes; s.force = null; });
   const changer = (f) => maj(() => { S.facons.skyjo = f; if (f === 'total') s.c = []; else s.force = null; });

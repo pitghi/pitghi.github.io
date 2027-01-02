@@ -2,7 +2,7 @@
 import { html, render, useState } from './preact-htm.js';
 import { JEUX, etat, classement, petitGagne, nbManchesSkull } from './moteur.js';
 import { creer, retenir, statut, corriger } from './partie.js';
-import { S, maj, brancher, route, aller, revenir, surChangement, reglages, Barre, Confirmer, Crayon, Chevron, liste, nb, mot, Maj } from './communs.js';
+import { S, maj, figer, brancher, route, aller, revenir, surChangement, reglages, Barre, Confirmer, Crayon, Chevron, liste, nb, mot, Maj } from './communs.js';
 import { Scene, Porte, Svg } from './dessins.js';
 import { quille } from './decors.js';
 import { Joueurs, Reglages, regler, resume } from './feuilles.js';
@@ -122,8 +122,11 @@ const TEINTES = { accueil: '#ffffff', skull: '#0F3A42', uno: '#E3262E', six: '#F
 const teinte = (r) => (r.jeu === 'six' && r.vue === 'lancer' ? '#F2542D' : r.jeu === 'six' && r.vue === 'classement' && etat(S.parties.six).finie ? '#6B3FA6' : TEINTES[r.jeu || 'accueil']);
 
 const racine = document.getElementById('app');
+let affiche = null;
 function dessiner() {
   const r = cadrer(), c = teinte(r);
+  if (affiche != null && affiche !== location.hash) figer();
+  affiche = location.hash;
   document.title = r.jeu ? `${JEUX[r.jeu].nom}, compteur de points` : 'Compteur de points';
   document.querySelector('meta[name=theme-color]').content = c;
   document.documentElement.style.backgroundColor = c;

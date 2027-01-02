@@ -11,17 +11,19 @@ import { RANGS_MOLKKY, quille } from './decors.js';
 const Quilles = ({ gagnante, choisie, faire }) => html`<div class="quilles" role="group" aria-label="Quilles tombées">${RANGS_MOLKKY.map((rang) => html`<div key=${rang[0]}>${rang.map((n) => html`<button key=${n} aria-pressed=${choisie === undefined ? null : choisie === n} aria-label=${`${n}${n === gagnante ? ', pour gagner' : ''}`} onClick=${() => faire(n)}>
   <${Svg} v="0 0 64 100" d=${quille(n, n === gagnante || n === choisie ? { face: '#FFD21F' } : {})} /></button>`)}</div>`)}</div>`;
 
+let quand = -1000; // l'heure du dernier lancer. Hors du composant : il est recréé à chaque changement de joueur.
+
 const raconter = ({ joueur, n }, x, cible) => (!n ? `${joueur.nom} rate${x.elimine ? ', et sort du jeu' : x.rates === 2 ? ' encore : dernière chance' : x.rates ? '' : ' trois fois : retour à zéro'}`
   : x.trop ? `${joueur.nom} dépasse ${cible} : retour à ${x.score}` : `${joueur.nom} marque ${n}, et passe à ${x.score}`);
 
 export function Molkky({ p, b, r, c, corr }) {
   const { etats } = M.deroule(p), j = corr ? p.joueurs.find((x) => x.id === b.actif) || p.joueurs[0] : lanceur(p) || p.joueurs[0];
-  const s = b.saisies[j.id], x = etats[j.id], reste = r.cible - x.score, avant = corr ? null : dernierLancer(p), bande = useRef(), quand = useRef(0);
+  const s = b.saisies[j.id], x = etats[j.id], reste = r.cible - x.score, avant = corr ? null : dernierLancer(p), bande = useRef();
   useLayoutEffect(() => { const a = bande.current.querySelector('.actif'); if (a) bande.current.scrollTo({ left: a.offsetLeft - (bande.current.clientWidth - a.offsetWidth) / 2 }); }, [j.id]);
   const noter = (n) => {
     if (corr) return maj(() => { s.n = n; });
-    if (Date.now() - quand.current < 300) return undefined; // un doigt qui rebondit ne lance pas pour le suivant
-    quand.current = Date.now();
+    if (performance.now() - quand < 300) return undefined; // un doigt qui rebondit ne lance pas pour le suivant
+    quand = performance.now();
     return maj(() => lancer(p, n));
   };
   return html`<div class="bande" role="group" aria-label="Joueurs" ref=${bande}>${p.joueurs.map((y) => { const e = etats[y.id], n = b.saisies[y.id].n; return html`<button key=${y.id} class=${(y.id === j.id ? 'actif ' : '') + (!corr && e.elimine ? 'sorti' : '')} disabled=${!corr && (e.elimine || n != null)} aria-pressed=${y.id === j.id} onClick=${() => maj(() => { b.actif = y.id; })}>${y.nom} <b>${corr ? n ?? '·' : e.score}</b>${!corr && !e.elimine && e.rates > 0 && html`<i role="img" aria-label=${compte(e.rates, 'raté')}>${'×'.repeat(e.rates)}</i>`}</button>`; })}</div>

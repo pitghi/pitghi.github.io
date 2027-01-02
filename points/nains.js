@@ -1,7 +1,7 @@
 // Le Roi des Nains : on recopie d'abord ce que dit la quête, puis chacun annonce ce qu'il a gagné.
 import { html } from './preact-htm.js';
 import * as M from './moteur.js';
-import { maj, nb, plus, Croix, Moins, Plus } from './communs.js';
+import { maj, figer, nb, plus, Croix, Moins, Plus } from './communs.js';
 import { Pied, Titre, Chiffres, suite } from './pieces.js';
 import { Svg, Roi } from './dessins.js';
 import { blason, PEUPLES } from './decors.js';
@@ -24,7 +24,7 @@ function Quete({ p, b, corr }) {
     const v = M.OBJETS_NAINS[o].points;
     return mettre([...l, [o, l.length && l[0][1] > 0 ? -v : v]]); // sur une tuile, ce qu'on cherche et ce qu'on fuit vont par paire
   };
-  const compter = (t) => { maj(() => { if (t) b.tuile = t; b.phase = 'plis'; }); scrollTo(0, 0); };
+  const compter = (t) => { figer(); maj(() => { if (t) b.tuile = t; b.phase = 'plis'; }); scrollTo(0, 0); };
   return html`<h1>Que dit la quête ?</h1><p class="aide">Qui a le 5 Chevalier la choisit. Qui a le 5 Gobelin commence.</p>
     <div class="plan">
       <div class="tuile">${l.length ? l.map(([o, v], i) => html`<div key=${o} class="ligne-quete">
@@ -43,7 +43,7 @@ function Quete({ p, b, corr }) {
 export function Nains({ p, b, j, s, c, corr }) {
   if (b.phase === 'tuile') return html`<${Quete} p=${p} b=${b} corr=${corr} />`;
   const l = b.tuile, x = M.scoreNains(s, l), n = p.joueurs.length, pret = M.estSaisi(p, b, j.id);
-  const changer = html`<button class="lien" onClick=${() => { maj(() => { b.phase = 'tuile'; }); scrollTo(0, 0); }}>${l.length ? 'Changer la quête' : 'Choisir la quête'}</button>`;
+  const changer = html`<button class="lien" onClick=${() => { figer(); maj(() => { b.phase = 'tuile'; }); scrollTo(0, 0); }}>${l.length ? 'Changer la quête' : 'Choisir la quête'}</button>`;
   if (!l.length) return html`<${Titre} nom=${j.nom} suite="tes points ?" />
     <div class="plan"><${Chiffres} valeur=${s.force} max=${99} noter=${(v) => maj(() => { s.force = v; })} /></div>
     <${Pied} c=${{ ...c, force: false }} message="Cette donne" calcul="gagnés ou perdus" total=${s.force == null ? '–' : plus(s.force)} lien=${changer} />`;

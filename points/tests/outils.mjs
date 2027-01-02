@@ -1,5 +1,7 @@
 // Un téléphone simulé qui joue comme une personne : il touche l'écran et lit ce qui s'affiche.
 import { createRequire } from 'node:module';
+import assert from 'node:assert/strict';
+import { availableParallelism } from 'node:os';
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
@@ -16,7 +18,6 @@ export const servir = () => new Promise((ok) => {
 });
 
 export const lireNb = (t) => +String(t).replace('−', '-').replace('+', '');
-const PORTES = { skull: 'Skull', uno: 'Uno', six: '6 qui', flip: 'Flip 7', veng: 'Vengeance' };
 
 export class Telephone {
   constructor(page, base) {
@@ -27,7 +28,8 @@ export class Telephone {
   }
 
   async aller(h = '') { await this.p.goto(this.base + (h ? '#/' + h : '')); await this.p.waitForSelector('main'); }
-  async toucher(sel) { this.touches++; const l = typeof sel === 'string' ? this.p.locator(sel) : sel; await l.tap(); }
+  // L'horloge avance entre deux touchers : l'app ignore les doigts qui rebondissent, à moins de 300 ms.
+  async toucher(sel) { this.touches++; await this.p.evaluate(() => (window.avancer ? window.avancer(400) : new Promise((ok) => { setTimeout(ok, 310); }))); const l = typeof sel === 'string' ? this.p.locator(sel) : sel; await l.tap(); }
   bouton(nom, exact = true) { return this.p.getByRole('button', { name: nom, exact }); }
   async titre() { return (await this.p.locator('main h1').innerText()).replace(/\s+/g, ' ').trim(); }
   async suite() { await this.toucher('.cta.suite'); }
@@ -78,12 +80,52 @@ export class Telephone {
   }
   async mancheFlip(l) { for (const [i, x] of l.entries()) { await this.cartes(x); if (i < l.length - 1) await this.suite(); } await this.valider(); }
 
+  async pave(n) { // le pavé posé dans l'écran : le signe d'abord, puis les chiffres
+    if (n < 0) await this.toucher('.plan .pave .signe');
+    for (const c of String(Math.abs(n))) await this.toucher(this.p.locator('.plan .pave button', { hasText: new RegExp(`^${c}$`) }));
+  }
+  async facon(texte) { const b = this.p.locator('.facons button', { hasText: texte }); if ((await b.getAttribute('aria-pressed')) !== 'true') await this.toucher(b); }
+  async prisesSkyjo(x) { // { c: ['−2', '5', 'Étoile'] } ou { somme: 24 }
+    await this.facon(x.c ? 'Toucher les cartes' : 'Taper la somme');
+    if (!x.c) return this.pave(x.somme);
+    for (const c of x.c) await this.toucher(`.tuiles button[aria-label="${c}"]`);
+    return x.c.length ? undefined : this.toucher(this.bouton('Plus une seule'));
+  }
+  // `fini` : le rang à table de la personne qui a fini en premier. La saisie commence par elle.
+  async mancheSkyjo(noms, fini, l) {
+    await this.toucher(this.p.locator('.vainqueur button').nth(fini));
+    for (let k = 0; k < l.length; k++) {
+      const i = (fini + k) % l.length; assert.match(await this.p.locator('main h1').textContent(), new RegExp('^' + noms[i]));
+      await this.prisesSkyjo(l[i]); if (k < l.length - 1) await this.suite();
+    }
+    await this.valider(true);
+  }
+  async quete(lignes) { // [['Chevaliers', 1], ['Nains', −1]], ou [] pour taper les points
+    if (!lignes.length) return this.toucher(this.bouton('Taper les points'));
+    for (const [o] of lignes) await this.toucher(this.p.locator('.rayon button', { hasText: new RegExp(`^${o}$`) }));
+    for (const [i, [, v]] of lignes.entries()) for (;;) {
+      const ligne = this.p.locator('.tuile .ligne-quete').nth(i), lu = lireNb(await ligne.locator('.valeur').innerText());
+      if (lu === v) break;
+      await this.toucher(Math.sign(lu) !== Math.sign(v) ? ligne.locator('.valeur') : ligne.getByRole('button', { name: lu < v ? 'Un de plus' : 'Un de moins' }));
+    }
+    return this.suite();
+  }
+  async prisesNains(x) { // { n: [5, 2], carte: 3 } ou { points: −6 }
+    if (x.points != null) return this.pave(x.points);
+    for (const [i, n] of x.n.entries()) { const b = this.p.locator('.compteur').nth(i).locator('.nombres button'); await this.toucher((await b.count()) === 2 ? b.nth(n) : b.filter({ hasText: new RegExp(`^${n}$`) })); }
+    for (let lu; (lu = lireNb(await this.p.locator('.speciale output').innerText())) !== (x.carte || 0);) await this.toucher(this.p.locator('.speciale').getByRole('button', { name: lu < x.carte ? 'Plus' : 'Moins' }));
+    return undefined;
+  }
+  async donne(lignes, l) { await this.quete(lignes); for (const [i, x] of l.entries()) { await this.prisesNains(x); if (i < l.length - 1) await this.suite(); } await this.valider(true); }
+  async trio(qui, n) { await this.toucher(this.p.locator('.equipes li > button:first-child').nth(qui)); await this.toucher(this.p.locator('.douze button', { hasText: new RegExp(`^${n}$`) })); }
+  async lancer(n) { await this.toucher(n ? `.quilles button[aria-label="${n}"], .quilles button[aria-label^="${n},"]` : '.cta.rate'); }
+
   /* ----- ce qui s'affiche ----- */
 
   async scores() {
     return this.p.evaluate(() => [...document.querySelectorAll('.lignes li')].map((li) => {
       const nom = li.querySelector('.nom > span').textContent, rang = +li.querySelector('em').textContent, a = li.querySelector('.ardoise');
-      return { rang, nom, total: +(a ? a.getAttribute('aria-label').split(' ')[0] : li.querySelector('b').textContent).replace('−', '-') };
+      return { rang, nom, total: li.classList.contains('sorti') ? 'éliminé' : +(a ? a.getAttribute('aria-label').split(' ')[0] : li.querySelector('b').textContent).replace('−', '-') };
     }));
   }
   async totaux() { return Object.fromEntries((await this.scores()).map((x) => [x.nom, x.total])); }
@@ -127,5 +169,40 @@ export function vengAttendu(l, sansPitie) { // la manche entière : le Flip 7 pe
   l.forEach((x) => { if (x.cible) pts[x.iCible] -= 15; });
   return pts;
 }
+export function skyjoAttendu(l, fini) { // l'Étoile oubliée coûte 20, et la personne qui a fini double si elle n'est pas seule à avoir le moins
+  const pts = l.map((x) => (x.c ? x.c.reduce((a, c) => a + (c === 'Étoile' ? 20 : lireNb(c)), 0) : x.somme)), autres = pts.filter((_, i) => i !== fini);
+  if (pts[fini] > 0 && autres.some((x) => x <= pts[fini])) pts[fini] += pts[fini];
+  return pts;
+}
+export const nainsAttendu = (lignes, x) => x.points ?? lignes.reduce((a, [, v], i) => a + v * x.n[i], x.carte || 0);
+export const trioGagne = (t, picante) => t.includes(7) || (picante ? t.some((a) => t.some((b) => a + b === 7 || a - b === 7)) : t.length >= 3);
+// Une partie de Mölkky rejouée lancer par lancer. `lancers` est une fonction : elle donne le prochain lancer.
+export function* molkkyAttendu(noms, lancers, { zero = false } = {}) {
+  const e = noms.map(() => ({ score: 0, rates: 0, sorti: false }));
+  for (let tour = 1; ; tour++) for (const [i] of noms.entries()) {
+    if (e[i].sorti) continue;
+    const n = lancers(e[i]), avant = structuredClone(e);
+    if (n) { e[i].rates = 0; e[i].score += n; if (e[i].score > 50) e[i].score = 25; } else if (++e[i].rates === 3) { if (zero) { e[i].score = 0; e[i].rates = 0; } else e[i].sorti = true; }
+    const debout = e.filter((x) => !x.sorti), gagnant = e[i].score === 50 ? i : debout.length === 1 ? e.indexOf(debout[0]) : null;
+    yield { tour, i, n, avant, apres: structuredClone(e), gagnant };
+    if (gagnant != null) return;
+  }
+}
 // Suite de nombres reproductible : un échec se rejoue à l'identique.
 export const hasard = (graine) => { let a = graine; const f = () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; return { x: f, entre: (i, j) => i + Math.floor(f() * (j - i + 1)), un: (l) => l[Math.floor(f() * l.length)], tirer: (l, n) => { const c = [...l]; return Array.from({ length: n }, () => c.splice(Math.floor(f() * c.length), 1)[0]); } }; };
+
+// Joue les scénarios sur plusieurs téléphones à la fois. `longs` : ceux qu'on lance d'abord, pour finir ensemble.
+export async function jouerTout(tests, longs) {
+  tests.sort((a, b) => longs.test(b.nom) - longs.test(a.nom));
+  const filtre = process.argv[2] && new RegExp(process.argv[2], 'i'), file = tests.filter((x) => !filtre || filtre.test(x.nom)), total = file.length, debut = Date.now();
+  const { base, fermer } = await servir(), nav = await chromium.launch(); let rates = 0, touches = 0;
+  await Promise.all(Array.from({ length: Math.max(6, availableParallelism() * 2) }, async () => {
+    for (let x; (x = file.shift());) {
+      const cx = await nav.newContext({ viewport: { width: 390, height: 664 }, isMobile: true, hasTouch: true, serviceWorkers: 'block', locale: 'fr-FR', reducedMotion: x.o.anime ? 'no-preference' : 'reduce' }), t = new Telephone(await cx.newPage(), base);
+      if (!x.o.horloge) await cx.addInitScript(() => { const d = performance.now.bind(performance); let plus = 0; performance.now = () => d() + plus; window.avancer = (ms) => { plus += ms; }; });
+      try { await x.f(t); assert.deepEqual(t.erreurs, [], 'erreurs JavaScript'); console.log('ok   ', x.nom, `(${t.touches} touchers)`); } catch (e) { rates++; console.log('RATÉ ', x.nom, '\n', String(e.message).slice(0, 900), '\n', (e.stack || '').split('\n').filter((l) => /parcours/.test(l)).slice(0, 2).join('\n'), t.erreurs.slice(0, 3)); await t.p.screenshot({ path: `${process.env.SORTIE || '/tmp'}/rate-${process.pid}-${rates}.png` }).catch(() => {}); }
+      touches += t.touches; await cx.close();
+    }
+  }));
+  await nav.close(); fermer(); console.log(`\n${rates ? rates + ' test(s) raté(s)' : 'Tout passe'} : ${total} scénarios, ${touches} touchers en ${Math.round((Date.now() - debut) / 1000)} s`); process.exit(rates ? 1 : 0);
+}

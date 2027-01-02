@@ -23,6 +23,15 @@ addEventListener('storage', (e) => { if (e.key === CLE) { Object.assign(S, relir
 
 export const reglages = (jeu) => ({ ...JEUX[jeu].defaut, ...S.reglages[jeu] });
 
+/* ---------- Le doigt qui rebondit ---------- */
+
+// Quand l'écran change, un second toucher involontaire tomberait sur le bouton apparu au même endroit :
+// « Raté » devient « Revanche », et la partie finie s'efface. Juste après un changement, on ignore donc les touchers.
+// Un clic venu du clavier (`detail` à 0) passe toujours.
+let gel = 0;
+export const figer = () => { gel = performance.now() + 300; };
+addEventListener('click', (e) => { if (e.detail && performance.now() < gel) { e.preventDefault(); e.stopPropagation(); } }, true);
+
 /* ---------- Navigation ---------- */
 
 const VUES = ['lancer', 'manche', 'classement', 'regles'];
@@ -84,7 +93,7 @@ export function Barre({ jeu, ou, retour, scores = true, regles = true }) {
 // Panneau qui monte du bas. <dialog> gère le focus, Échap et le fond sans code de plus.
 export function Feuille({ titre, fermer, haute, ok = 'OK', children }) {
   const ref = useRef();
-  useLayoutEffect(() => { const d = ref.current; d.showModal(); return () => d.close(); }, []);
+  useLayoutEffect(() => { const d = ref.current; d.showModal(); figer(); return () => { d.close(); figer(); }; }, []);
   // Sur iPhone, le clavier recouvre la page sans la réduire : le panneau s'arrête donc là où commence le clavier.
   useLayoutEffect(() => {
     const v = window.visualViewport, d = ref.current;

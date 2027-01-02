@@ -57,7 +57,7 @@ h1:focus,h2:focus{outline:0}
 .cta:disabled{opacity:.45;box-shadow:none;transform:none}
 .cta.creux{background:none;color:inherit;border:2px solid currentColor;box-shadow:none}
 .uno .cta,.uno .reglage b{font-weight:700}.six .cta{font-weight:900}
-.deux{display:flex;gap:12px}.deux>*{flex:1;min-width:0}
+.deux{display:flex;gap:12px}.deux>*{flex:1;min-width:0}.deux .cta{padding:0 8px;font-size:clamp(17px,4.9vw,19px)}
 .lien{min-height:32px;padding:4px 0;text-align:left;font-size:16px;font-weight:700;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px;position:relative}
 .lien::after{content:"";position:absolute;inset:-6px}
 
@@ -86,7 +86,7 @@ h1:focus,h2:focus{outline:0}
 .accroche{margin:clamp(6px,1.3dvh,12px) 0 clamp(8px,1.8dvh,18px);font-size:18px;line-height:1.3}
 .choix{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:4px}
 .choix button{min-height:clamp(54px,8.4dvh,74px);padding:4px 6px;border:2px solid currentColor;border-radius:var(--rayon);line-height:1.2}
-.choix b{display:block;font-size:18px;font-weight:800}.choix span{font-size:16px;font-weight:500}
+.choix b{display:block;font-size:clamp(16px,4.7vw,18px);font-weight:800}.choix span{font-size:16px;font-weight:500}
 .choix [aria-pressed=true]{background:var(--bas-encre);color:var(--bas);border-color:var(--bas-encre)}
 .qui{min-height:52px;display:flex;align-items:center;gap:12px;font-size:18px;font-weight:700;text-align:left}
 .qui .icone{width:20px;height:20px}
@@ -94,7 +94,7 @@ h1:focus,h2:focus{outline:0}
 .prenoms span{max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .qui .vide{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
 .trop{margin-top:6px;font-weight:700}
-.reglages{min-height:44px;margin-bottom:clamp(2px,1dvh,10px);display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:16px;font-weight:600;text-align:left}
+.reglages{min-height:44px;margin:2px 0 clamp(2px,1dvh,10px);line-height:1.25;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:16px;font-weight:600;text-align:left}
 .reglages .icone{width:18px;height:18px;margin-right:1px}
 .quai>.lien{align-self:center;margin-top:8px}
 
@@ -288,7 +288,7 @@ h1:focus,h2:focus{outline:0}
 .facons button{min-height:44px;padding:0 4px;border-radius:min(var(--rayon),16px);font-size:16px;line-height:1.15;font-weight:800}
 .facons [aria-pressed=true]{background:var(--encre);color:var(--fond)}
 .rappel{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:34px;font-size:16px;line-height:1.25;font-weight:700}.rappel .lien{flex:none}
-.plan>.pave button{height:clamp(44px,8.4dvh,74px)}
+.plan>.pave button{height:clamp(42px,calc(13dvh - 30px),74px)}
 .pave .signe[aria-pressed=true]{background:var(--encre);color:var(--fond)}
 .annonce{margin-bottom:10px;font-family:var(--titre);font-size:22px;line-height:1.15;text-align:center;text-wrap:balance}
 
@@ -297,11 +297,11 @@ h1:focus,h2:focus{outline:0}
 .manche.skyjo .plan:not(.vainqueur){padding:2px 18px 12px}
 .skyjo .vainqueur button{font-family:var(--titre);font-weight:400;font-size:24px;box-shadow:0 6px 0 #10204F59}
 .tuiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(8px,1.5dvh,14px) 8px}.tuiles.six-colonnes{grid-template-columns:repeat(6,minmax(0,1fr));column-gap:6px}
-.tuiles button{height:clamp(54px,11.6dvh,104px);display:grid;place-items:center;border:4px solid #fff;border-radius:12px;background:linear-gradient(163deg,#ffffff2e 0 42%,transparent 42%) var(--c);color:var(--e);box-shadow:0 4px 0 #10204F59;font-family:var(--titre);font-size:clamp(27px,5dvh,42px);line-height:1;transition:transform .08s}
+.tuiles button{height:clamp(50px,calc(16dvh - 32px),104px);display:grid;place-items:center;border:4px solid #fff;border-radius:12px;background:linear-gradient(163deg,#ffffff2e 0 42%,transparent 42%) var(--c);color:var(--e);box-shadow:0 4px 0 #10204F59;font-family:var(--titre);font-size:clamp(27px,4.7dvh,38px);line-height:1;transition:transform .08s}.six-colonnes button{font-size:clamp(23px,3.8dvh,30px)}
 .tuiles button:active{transform:translateY(3px)}.tuiles button:disabled{opacity:.45}
 .tuiles svg{width:min(78%,44px);aspect-ratio:1}
 .skyjo .plan>.pave button{background:#fff;color:#10204F;box-shadow:0 4px 0 #10204F59}.skyjo .plan>.pave .signe[aria-pressed=true]{background:#3437A8;color:#fff}
-.manche.skyjo .bilan{min-height:76px}
+.manche.skyjo .bilan{min-height:76px}.skyjo .mots strong{font-size:clamp(20px,5.6vw,24px);white-space:nowrap}
 .grille-12{flex:none;display:grid;grid-template-columns:repeat(4,21px);gap:3px}
 .grille-12 span{height:24px;display:grid;place-items:center;border-radius:4px;background:#DCE8FC;font-family:var(--titre);font-size:13px;line-height:1}.grille-12 .posee{background:var(--c);color:var(--e)}.grille-12 svg{width:16px;height:16px}
 .skyjo .total{font-size:clamp(50px,9.4dvh,76px)}.skyjo .total.long{font-size:clamp(40px,7dvh,56px)}
@@ -312,16 +312,16 @@ h1:focus,h2:focus{outline:0}
 .nains .icone path{stroke-width:2.6}
 .nains .blason{flex:none;width:20px;height:22px}
 .nains .plan>.pave button{background:#F4E9D6;color:#2E120E;box-shadow:0 3px 0 #3D0E0C}.nains .plan>.pave .signe[aria-pressed=true]{background:#F2B632}
-.tuile{display:grid;align-content:center;min-height:118px;padding:4px 14px;background:#D9A066;color:#2E120E;border-radius:10px 16px 8px 14px;box-shadow:inset 0 0 0 3px #B87A3E,0 5px 0 #3D0E0C;font-size:19px;line-height:1.25;font-weight:700}
+.tuile{display:grid;align-content:center;min-height:118px;padding:4px clamp(9px,3.4vw,14px);background:#D9A066;color:#2E120E;border-radius:10px 16px 8px 14px;box-shadow:inset 0 0 0 3px #B87A3E,0 5px 0 #3D0E0C;font-size:19px;line-height:1.25;font-weight:700}
 .tuile p{text-align:center;text-wrap:balance}
 .ligne-quete{display:flex;align-items:center;gap:4px;min-height:54px}.ligne-quete+.ligne-quete{border-top:2px solid #B87A3E}
-.ligne-quete>span{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;font-size:19px;line-height:1.1;font-weight:800}
+.ligne-quete>span{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:0 clamp(5px,1.9vw,8px);font-size:clamp(17px,4.8vw,19px);line-height:1.1;font-weight:800}.tuile .ligne-quete>span{flex-wrap:nowrap}
 .ligne-quete small{width:100%;font-size:16px;font-weight:500}
 .ligne-quete .pas .icone{width:18px;height:18px}
-.nains .pas button{background:#2E120E;color:#F4E9D6}.nains .pas output,.nains .pas .valeur{width:54px;height:44px;display:grid;place-items:center;background:none;color:inherit;font-family:var(--titre);font-size:32px;line-height:1}
+.nains .pas button{background:#2E120E;color:#F4E9D6}.nains .pas output,.nains .pas .valeur{width:clamp(44px,13.6vw,54px);height:44px;display:grid;place-items:center;background:none;color:inherit;font-family:var(--titre);font-size:32px;line-height:1}
 .nains .pas .valeur{text-decoration:underline dotted 2px;text-underline-offset:5px}
-.rayon{display:flex;flex-wrap:wrap;gap:7px;margin-top:clamp(9px,1.5dvh,18px)}
-.rayon button{min-height:clamp(44px,6.6dvh,54px);padding:0 11px;display:flex;align-items:center;gap:6px;border-radius:9px;background:#F4E9D6;color:#2E120E;font-size:18px;font-weight:700}
+.rayon{display:flex;flex-wrap:wrap;gap:clamp(5px,1.7vw,7px);margin-top:clamp(9px,1.5dvh,18px)}
+.rayon button{min-height:clamp(44px,6.6dvh,54px);padding:0 clamp(6px,calc(6vw - 13px),11px);display:flex;align-items:center;gap:clamp(4px,1.5vw,6px);border-radius:9px;background:#F4E9D6;color:#2E120E;font-size:clamp(17px,4.7vw,18px);font-weight:700}
 .rayon .chevalier{background:#2A66B0;color:#fff}.rayon .nain{background:#2F7D32;color:#fff}.rayon .gobelin{background:#C22A22;color:#fff}
 .rayon [aria-pressed=true]{box-shadow:0 0 0 3px #F2B632}.rayon button:disabled{opacity:.45}
 .compteur{margin-bottom:clamp(8px,1.6dvh,14px)}
@@ -381,7 +381,12 @@ h1:focus,h2:focus{outline:0}
   .manche.skyjo h1:has(+.plan:not(.vainqueur)),.manche.trio:has(.equipes) h1{position:absolute;clip-path:inset(50%);width:1px;height:1px;margin:0;overflow:hidden}.manche.nains .aide{display:none}
   .manche.six .bilan svg{height:48px;width:54px}.manche.six .total{font-size:44px}.jauge{height:10px;margin-bottom:8px}
 }
+@media (max-height:600px){
+  .manche.trio .fanions{grid-auto-rows:minmax(58px,1fr);gap:9px;padding-bottom:14px}.manche.trio:has(.vainqueur) .annonce{font:700 17px/1.3 var(--texte);margin-bottom:8px}
+  .equipes li{min-height:50px;margin-bottom:6px}.equipes.serrees li{min-height:42px;margin-bottom:4px}
+}
 @media (max-height:560px){.veng .grille button{height:40px}.table-blanche{padding-block:7px 8px;margin-bottom:8px}.couleur{padding-block:5px}.carte svg{height:54px}}
+@media (max-width:340px){.tuile .blason{display:none}}
 /* Téléphone couché : le pied suit la page au lieu de couvrir la moitié de l'écran */
 @media (max-height:480px){.pied{position:relative}}
 

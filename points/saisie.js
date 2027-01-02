@@ -3,7 +3,7 @@
 import { html, useState, useLayoutEffect, useRef } from './preact-htm.js';
 import * as M from './moteur.js';
 import { prochain, valider, enregistrerCorrection, supprimerManche } from './partie.js';
-import { S, maj, aller, revenir, Barre, Clavier, Confirmer, Fleche, Retirer, de, nb, plus, s as compte, mot, leMot, ceMot, Maj } from './communs.js';
+import { S, maj, figer, aller, revenir, Barre, Clavier, Confirmer, Fleche, Retirer, de, nb, plus, s as compte, mot, leMot, ceMot, Maj } from './communs.js';
 import { Bande, Pas, Pied, Titre, suite, bascule } from './pieces.js';
 import { Horizon, Bete, Svg, CARTE_UNO, COULEURS_UNO, ENCRES_FLIP, carteSix } from './dessins.js';
 import { Skyjo, alerteSkyjo } from './skyjo.js';
@@ -82,7 +82,7 @@ function Uno({ p, b, j, s, r, c }) {
     b.actif = chacun ? p.joueurs.find((x) => x.id !== id).id : id;
   });
   if (!g || b.choix) return html`<h1>Qui a fini ?</h1>
-    <div class="plan vainqueur">${p.joueurs.map((x, i) => html`<button key=${x.id} aria-pressed=${x.id === b.gagnant} style=${`--c:${COULEURS_UNO[i % 4][0]};--e:${COULEURS_UNO[i % 4][1]}`} onClick=${() => { designer(x.id); scrollTo(0, 0); }}>${x.nom}</button>`)}</div>`;
+    <div class="plan vainqueur">${p.joueurs.map((x, i) => html`<button key=${x.id} aria-pressed=${x.id === b.gagnant} style=${`--c:${COULEURS_UNO[i % 4][0]};--e:${COULEURS_UNO[i % 4][1]}`} onClick=${() => { figer(); designer(x.id); scrollTo(0, 0); }}>${x.nom}</button>`)}</div>`;
   const x = M.scoreUno(s), poser = (pile) => maj(() => { s.pile = pile; s.force = null; });
   return html`${chacun ? html`<${Titre} nom=${j.nom} suite=${html`que te <i>reste-t-il ?</i>`} />` : html`<${Titre} nom=${g.nom} lien=" a fini !" suite=${html`Que <i>reste-t-il</i> aux autres ?`} />`}
     <div class="plan">${BANDES.map((d) => html`<section class=${'couleur ' + d.k}>

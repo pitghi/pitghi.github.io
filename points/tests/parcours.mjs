@@ -1,7 +1,7 @@
-// Parties complètes, jouées au doigt sur un téléphone simulé.   node points/tests/parcours.mjs [filtre]
+// Parties complètes, jouées au doigt sur un téléphone simulé : les cinq premiers jeux et ce que tous partagent.
+// node points/tests/parcours.mjs [filtre]      (les quatre jeux suivants : parcours2.mjs)
 import assert from 'node:assert/strict';
-import { availableParallelism } from 'node:os';
-import { chromium, servir, Telephone, lireNb, skullAttendu, unoAttendu, flipAttendu, vengAttendu, hasard } from './outils.mjs';
+import { jouerTout, lireNb, skullAttendu, unoAttendu, flipAttendu, vengAttendu, hasard } from './outils.mjs';
 
 const Q = ['Camille', 'Hugo', 'Inès', 'Léo'], tests = [];
 const test = (nom, f, o = {}) => tests.push({ nom, f, o });
@@ -295,19 +295,7 @@ test('Clavier de l’iPhone ouvert : le champ et le dernier prénom ajouté rest
 });
 
 test('Avec les animations : ouverture du monde et panneaux', async (t) => {
-  await t.aller(); for (const jeu of ['skull', 'uno', 'six', 'flip', 'veng']) { await t.ouvrir(jeu); await t.toucher('.qui'); await t.toucher('.ok'); await t.toucher(t.bouton('Retour')); await t.p.waitForSelector('.portes'); }
+  await t.aller(); for (const jeu of ['skull', 'uno', 'six', 'flip', 'veng', 'skyjo', 'nains', 'trio', 'molkky']) { await t.ouvrir(jeu); await t.toucher('.qui'); await t.toucher('.ok'); await t.toucher(t.bouton('Retour')); await t.p.waitForSelector('.portes'); }
 }, { anime: true });
 
-/* ================= Lancement ================= */
-
-const LONGS = /à 8 joueurs|hasard|dix manches/; tests.sort((a, b) => LONGS.test(b.nom) - LONGS.test(a.nom)); // les longues parties d'abord, pour finir ensemble
-const filtre = process.argv[2] && new RegExp(process.argv[2], 'i'), file = tests.filter((x) => !filtre || filtre.test(x.nom)), debut = Date.now();
-const { base, fermer } = await servir(), nav = await chromium.launch(); let rates = 0, touches = 0;
-await Promise.all(Array.from({ length: Math.max(6, availableParallelism() * 2) }, async () => {
-  for (let x; (x = file.shift());) {
-    const cx = await nav.newContext({ viewport: { width: 390, height: 664 }, isMobile: true, hasTouch: true, serviceWorkers: 'block', locale: 'fr-FR', reducedMotion: x.o.anime ? 'no-preference' : 'reduce' }), t = new Telephone(await cx.newPage(), base);
-    try { await x.f(t); assert.deepEqual(t.erreurs, [], 'erreurs JavaScript'); console.log('ok   ', x.nom, `(${t.touches} touchers)`); } catch (e) { rates++; console.log('RATÉ ', x.nom, '\n', String(e.message).slice(0, 900), '\n', (e.stack || '').split('\n').filter((l) => l.includes('parcours.mjs')).slice(0, 2).join('\n'), t.erreurs.slice(0, 3)); await t.p.screenshot({ path: `${process.env.SORTIE || '/tmp'}/rate-${rates}.png` }).catch(() => {}); }
-    touches += t.touches; await cx.close();
-  }
-}));
-await nav.close(); fermer(); console.log(`\n${rates ? rates + ' test(s) raté(s)' : 'Tout passe'}, ${touches} touchers en ${Math.round((Date.now() - debut) / 1000)} s`); process.exit(rates ? 1 : 0);
+jouerTout(tests, /à 8 joueurs|hasard|dix manches/);
