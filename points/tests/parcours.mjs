@@ -75,15 +75,32 @@ test('Skull King : à 8 joueurs, 8 cartes aux deux dernières manches, et cartes
   await t.mancheSkull([{ pari: 7, plis: 7 }, ...Array(7).fill({ pari: 0, plis: 0 })]); assert.equal(await t.titre(), 'A1'); assert.equal(await t.p.locator('.affiche-pirate > b').innerText(), String(10 * (1 + 2 + 3 + 4 + 5 + 6 + 7 + 8 + 8 + 8) + 140));
 });
 
-test('Skull King : plis en trop ou manquants signalés, pari modifiable, score tapé', async (t) => {
+test('Skull King : plis en trop ou manquants signalés, pari corrigé, score tapé', async (t) => {
   await t.aller('skull'); await t.joueurs(Q); await t.partir();
   await t.paris([1, 1, 0, 0]); assert.match(await t.p.locator('.compte').innerText(), /1 pli de trop/); await t.suite();
   for (const n of [1, 1, 0, 0]) { await t.plis({ plis: n }); await t.suite(); }
   assert.equal(await t.alerte(), '1 pli de trop'); await t.toucher(t.bouton('Vérifier'));
-  await t.toucher(t.p.locator('.bande button', { hasText: 'Hugo' })); await t.toucher(t.bouton('Enlever 1 : pari')); await t.plis({ plis: 0 });
+  await t.toucher(t.p.locator('.bande button', { hasText: 'Hugo' })); await t.toucher('.avant'); await t.paris([0]); await t.suite(); await t.toucher(t.p.locator('.bande button', { hasText: 'Hugo' })); await t.plis({ plis: 0 });
   await t.toucher(t.p.locator('.bande button', { hasText: 'Léo' })); await t.taper(-35); assert.equal(await t.p.locator('.total').innerText(), '−35'); assert.match(await t.p.locator('.mots').innerText(), /Score tapé/);
   await t.toucher(t.bouton('Revenir au calcul')); assert.equal(await t.p.locator('.total').innerText(), '10'); await t.taper(120); await t.valider();
   assert.deepEqual(await t.totaux(), { Camille: 20, Hugo: 10, Inès: 10, Léo: 120 });
+});
+
+// Retour de Paul après une vraie partie : une pièce entourée d'avance passait pour un choix déjà fait.
+test('Skull King : rien n’est choisi d’avance, le pari se change en revenant aux paris', async (t) => {
+  const pieces = () => t.p.locator('.parchemin .pieces button').evaluateAll((l) => l.map((b) => { const c = getComputedStyle(b); return [b.getAttribute('aria-pressed'), c.outlineStyle, c.backgroundColor].join(' '); }));
+  const nu = async (qui) => { assert.equal(await t.titre(), `${qui}, pari tenu ?`); const l = await pieces(); assert.equal(new Set(l).size, 1, 'pièces toutes pareilles'); assert.match(l[0], /^false none/); assert.ok(await t.p.locator('.cta.suite').isDisabled()); assert.ok(!(await t.existe('.pas')), 'pas de − ni de +'); assert.ok(!(await t.existe('.pied .total'))); };
+  const dit = () => t.p.locator('.ligne .dit').innerText();
+  await t.aller('skull'); await t.joueurs(['Val', 'Anna', 'Paul']); await t.partir(); await t.mancheSkull([{ pari: 0, plis: 0 }, { pari: 0, plis: 0 }, { pari: 1, plis: 1 }]); await t.suite();
+  await t.paris([1, 0, 2]); await t.suite(); await nu('Val'); assert.equal(await dit(), '1');
+  await t.plis({ plis: 1 }); let l = await pieces(); assert.deepEqual(l.map((x) => x.split(' ')[0]), ['false', 'true', 'false']); assert.equal(l.filter((x) => x.includes('solid')).length, 1); assert.ok(!(await t.p.locator('.cta.suite').isDisabled())); await t.suite(); await nu('Anna'); assert.equal(await dit(), '0');
+  // Harry le Géant : Anna passe son pari à 1. On retrouve son tour, et les plis de Val sont gardés.
+  await t.toucher('.avant'); assert.equal(await t.titre(), 'Les paris sont faits'); await t.paris([1]); await t.suite(); await nu('Anna'); assert.equal(await dit(), '1'); await t.plis({ plis: 1 }); await t.suite(); await nu('Paul');
+  // Zoé arrive pendant qu'on compte : on lui demande son pari, puis on reprend où on en était.
+  await t.toucher(t.bouton('Retour')); await t.toucher('.qui'); await t.p.fill('.ajout input', 'Zoé'); await t.toucher('.ok'); await t.toucher(t.bouton('Reprendre')); assert.equal(await t.titre(), 'Zoé, ton pari ?'); await t.paris([0]); await t.suite(); await nu('Paul');
+  await t.plis({ plis: 0 }); await t.suite(); await nu('Zoé'); await t.plis({ plis: 0 }); await t.valider(true); assert.deepEqual(await t.totaux(), { Val: 30, Anna: 30, Paul: 0, Zoé: 20 });
+  // Une manche passée se corrige en entier : là, le pari se change sur place.
+  await t.toucher(t.bouton('Corriger la manche 2')); await t.toucher(t.bouton('Ajouter 1 : pari')); await t.suite(); assert.deepEqual(await t.totaux(), { Anna: 30, Zoé: 20, Val: 0, Paul: 0 });
 });
 
 /* ================= Uno ================= */

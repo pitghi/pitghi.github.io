@@ -1,6 +1,6 @@
 // Garde l'app entière sur le téléphone : elle s'ouvre d'un coup, et sans réseau.
 // À CHAQUE MISE EN LIGNE, VERSION doit changer, sinon les téléphones gardent l'ancienne.
-const VERSION = 'eb38ea81e8';
+const VERSION = 'e59978af7d';
 const FICHIERS = [
   'app.css',
   'app.js',

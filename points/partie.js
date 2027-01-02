@@ -159,6 +159,9 @@ export function accorder(p) {
     for (const id in b.saisies) if (!p.joueurs.some((j) => j.id === id)) delete b.saisies[id];
     // Le joueur attendu est parti : la main passe au prochain qui n'a rien saisi.
     if (!p.joueurs.some((j) => j.id === b.actif)) b.actif = (p.joueurs.find((j) => (b.phase === 'paris' ? b.saisies[j.id].pari == null : !estSaisi(p, b, j.id))) || p.joueurs[0]).id;
+    // Quelqu'un arrive pendant qu'on compte les plis : il lui manque un pari, on repasse par les paris.
+    const sans = p.jeu === 'skull' && b === p.brouillon && b.phase === 'plis' && p.joueurs.find((j) => b.saisies[j.id].pari == null && b.saisies[j.id].force == null);
+    if (sans) { b.phase = 'paris'; b.actif = sans.id; }
     if (b.gagnant != null && !p.joueurs.some((j) => j.id === b.gagnant)) b.gagnant = null;
     for (const s of Object.values(b.saisies)) if (s.cible && !p.joueurs.some((j) => j.id === s.cible)) s.cible = null;
   }
