@@ -1,0 +1,19 @@
+{
+  "name": "Compteur de points",
+  "short_name": "Points",
+  "description": "Comptez les points de vos jeux de cartes.",
+  "lang": "fr",
+  "id": "/points/",
+  "start_url": "/points/",
+  "scope": "/points/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [
+    { "src": "icones/points.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "icones/points-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icones/points-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icones/points-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

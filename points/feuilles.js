@@ -1,0 +1,110 @@
+// Les deux panneaux de préparation : qui joue, et avec quels réglages.
+import { html, useState, useRef, useLayoutEffect } from './preact-htm.js';
+import { JEUX } from './moteur.js';
+import { ajouter, renommer, retenir, retirer, accorder, cleNom, statut } from './partie.js';
+import { S, maj, reglages, Feuille, Clavier, Croix, Monter, liste } from './communs.js';
+
+// La partie en cours si elle existe, sinon la table préparée pour la prochaine.
+const partie = (jeu) => (statut(S.parties[jeu]) === 'encours' ? S.parties[jeu] : null);
+
+export function Joueurs({ jeu, fermer }) {
+  const p = partie(jeu), l = p ? p.joueurs : S.table, max = JEUX[jeu].max(p ? p.reglages : reglages(jeu)), min = JEUX[jeu].min;
+  // Avant de partir, on accepte autant de prénoms que le jeu en permet avec son extension : elle se choisit juste après.
+  const place = p ? max : JEUX[jeu].max({ version: 'extension' });
+  const [texte, setTexte] = useState(''), [mot, setMot] = useState('');
+  const champ = useRef();
+  useLayoutEffect(() => { if (!l.length) champ.current.focus(); }, []); // personne encore : le clavier s'ouvre tout de suite
+  const noter = () => { if (p) { accorder(p); S.table = p.joueurs.map((j) => ({ ...j })); } S.noms = retenir(S.noms, l); };
+  const ajoute = (t) => {
+    const { refus, ajoutes } = maj(() => { const r = ajouter(l, t, place, p ? p.partis : []); noter(); return r; });
+    const doubles = refus.filter((x) => x.raison === 'double').map((x) => x.nom), trop = refus.filter((x) => x.raison === 'complet').map((x) => x.nom);
+    setMot(doubles.length ? `${liste(doubles)} : déjà dans la liste. Ajoute une initiale.` : trop.length ? `${place} joueurs au maximum ici.` : '');
+    if (ajoutes.length || !refus.length) setTexte(''); else setTexte(refus.map((x) => x.nom).join(', '));
+    return !refus.length;
+  };
+  const finir = () => { if (!texte.trim() || ajoute(texte)) fermer(); };
+  const connus = S.noms.filter((n) => !l.some((j) => cleNom(j.nom) === cleNom(n))).slice(0, 12);
+  return html`<${Feuille} titre="Qui joue ?" fermer=${finir} haute>
+    <form class="ajout" onSubmit=${(e) => { e.preventDefault(); ajoute(texte); champ.current.focus(); }}>
+      <input ref=${champ} type="text" name="prenom-joueur" aria-label="Prénom à ajouter" placeholder="Prénom" value=${texte} onInput=${(e) => { setTexte(e.target.value); setMot(''); }}
+        autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck=${false} enterkeyhint="next" />
+      <button type="submit" class="cta" onPointerDown=${(e) => e.preventDefault()}>Ajouter</button>
+    </form>
+    <p class="mot" role="status">${mot || (l.length < min ? `Il faut au moins ${min} joueurs.` : l.length > place ? `${place} joueurs au maximum ici : il y en a ${l.length}.` : l.length > max ? `Au-delà de ${max} joueurs, il faut l’extension.` : '')}</p>
+    ${connus.length > 0 && l.length < place && html`<div class="connus" role="group" aria-label="Prénoms déjà utilisés">${connus.map((n) => html`<button onClick=${() => ajoute(n)}>${n}</button>`)}</div>`}
+    <ul class="table">${l.map((j, i) => html`<li key=${j.id}>
+      <button class="carre" aria-label=${`Monter ${j.nom}`} disabled=${!i} onClick=${() => maj(() => { l.splice(i - 1, 0, l.splice(i, 1)[0]); noter(); })}><${Monter} /></button>
+      <${Nom} l=${l} j=${j} noter=${noter} dire=${setMot} />
+      <button class="carre" aria-label=${`Retirer ${j.nom}`} disabled=${!!p && l.length <= min} onClick=${() => maj(() => { if (p) retirer(p, j.id); else l.splice(i, 1); if (p) accorder(p); S.table = (p ? p.joueurs : l).map((x) => ({ ...x })); })}><${Croix} /></button>
+    </li>`)}</ul>
+    ${p && html`<p class="note">Un joueur retiré retrouve ses points si tu remets son prénom.</p>`}
+  <//>`;
+}
+
+function Nom({ l, j, noter, dire }) {
+  const [t, setT] = useState(null);
+  const finir = () => {
+    if (t == null) return;
+    const refus = maj(() => { const r = renommer(l, j.id, t); noter(); return r; });
+    dire(refus === 'double' ? `${t.trim()} : déjà dans la liste.` : '');
+    setT(null);
+  };
+  return html`<input type="text" name=${'prenom-' + j.id} aria-label=${`Prénom ${j.nom}`} value=${t ?? j.nom} onInput=${(e) => setT(e.target.value)} onBlur=${finir}
+    onKeyDown=${(e) => e.key === 'Enter' && e.target.blur()} autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck=${false} enterkeyhint="done" />`;
+}
+
+/* ---------- Réglages ---------- */
+
+const cibles = (titre, officiel, ...v) => ({ cle: 'cible', titre, choix: v.map((n) => [n, `${n}`, n === officiel ? 'règle officielle' : '']), libre: true });
+// `fige` : ce réglage change la façon de saisir, donc il ne bouge plus une fois la partie commencée.
+const REGLAGES = {
+  skull: [
+    { cle: 'version', titre: 'Cartes', choix: [['base', 'Jeu de base', '2 à 8 joueurs'], ['extension', 'Avec l’extension', '2 à 9 joueurs']] },
+    { cle: 'format', titre: 'Manches', choix: [['classique', '10 manches', 'de 1 à 10 cartes, règle officielle'], ['paires', '10 manches paires', '2, 2, 4, 4, 6, 6, 8, 8, 10, 10 cartes'], ['courte', '5 manches', 'de 6 à 10 cartes, partie courte']] },
+    { cle: 'comptage', titre: 'Décompte', choix: [['classique', 'Classique', '20 points par pli annoncé'], ['rascal', 'De Rascal', '10 points par carte, quel que soit le pari']] },
+    { cle: 'bonusRates', titre: 'Bonus quand le pari est raté', choix: [[false, 'Perdus', 'règle officielle'], [true, 'Gardés', 'certaines tables jouent comme ça']], si: (r) => r.comptage !== 'rascal' },
+  ],
+  uno: [
+    cibles('Premier à', 500, 200, 300, 500),
+    { cle: 'comptage', titre: 'Qui marque ?', fige: true, choix: [['gagnant', 'La personne qui a fini', 'elle marque les cartes des autres, règle officielle'], ['chacun', 'Chacun pour soi', 'on garde le poids de sa main, le plus petit total gagne']] },
+  ],
+  six: [cibles('Fin de partie à', 66, 44, 66, 100)],
+  flip: [cibles('Premier à', 200, 100, 200, 300)],
+  veng: [
+    { cle: 'mode', titre: 'Mode', choix: [['normal', 'Normal', 'un score de manche ne passe pas sous zéro'], ['sanspitie', 'Sans pitié', 'scores négatifs, et un Flip 7 peut retirer 15 points']] },
+    cibles('Premier à', 200, 100, 200, 300),
+  ],
+};
+
+// Le résumé d'une ligne sous les joueurs, à l'écran de lancement.
+export const resume = (jeu, r) => ({
+  skull: () => [{ classique: '10 manches', paires: '10 manches paires', courte: '5 manches' }[r.format], r.comptage === 'rascal' ? 'décompte de Rascal' : r.bonusRates ? 'bonus gardés' : 'décompte classique'],
+  uno: () => [`Premier à ${r.cible}`, r.comptage === 'chacun' && 'chacun pour soi'],
+  six: () => [`Fin à ${r.cible} têtes`],
+  flip: () => [`Premier à ${r.cible}`],
+  veng: () => [`Premier à ${r.cible}`],
+}[jeu]().filter(Boolean).join(', '));
+
+export function regler(jeu, cle, valeur) {
+  maj(() => {
+    const p = partie(jeu);
+    S.reglages[jeu] = { ...reglages(jeu), [cle]: valeur };
+    if (p) { p.reglages[cle] = valeur; accorder(p); }
+  });
+}
+
+export function Reglages({ jeu, fermer }) {
+  const p = partie(jeu), r = p ? p.reglages : reglages(jeu), [libre, setLibre] = useState(false);
+  return html`<${Feuille} titre="Réglages" fermer=${fermer}>
+    ${REGLAGES[jeu].filter((g) => !g.si || g.si(r)).map((g) => {
+      const autre = g.libre && !g.choix.some(([v]) => v === r[g.cle]), fige = g.fige && p && p.manches.length > 0;
+      return html`<fieldset class=${'reglage' + (g.libre ? ' court' : '')} disabled=${fige}><legend>${g.titre}</legend>
+        ${g.choix.map(([v, t, d]) => html`<button aria-pressed=${r[g.cle] === v} onClick=${() => regler(jeu, g.cle, v)}><b>${t}</b>${d && html`<span>${d}</span>`}</button>`)}
+        ${g.libre && html`<button aria-pressed=${autre} onClick=${() => setLibre(true)}><b>${autre ? r.cible : 'Autre'}</b>${autre && html`<span>modifier</span>`}</button>`}
+        ${fige && html`<p class="note">À choisir avant la première manche.</p>`}
+      </fieldset>`;
+    })}
+    ${p && p.manches.length > 0 && html`<p class="note">Les manches déjà jouées sont recomptées avec ces réglages.</p>`}
+    ${libre && html`<${Clavier} titre="Objectif" valeur=${r.cible} min=${1} max=${9999} fermer=${() => setLibre(false)} faire=${(n) => regler(jeu, 'cible', n)} />`}
+  <//>`;
+}
