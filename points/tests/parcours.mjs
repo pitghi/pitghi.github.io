@@ -282,6 +282,17 @@ test('Touchers très rapides : rien n’est sauté ni compté deux fois', async 
   const s = await t.sauvegarde(); assert.equal(s.parties.six.manches.length, 1); assert.deepEqual(Object.values(s.parties.six.manches[0].saisies).map((x) => x.tetes), [1, 2, 3, 4]);
 });
 
+test('Clavier de l’iPhone ouvert : le champ et le dernier prénom ajouté restent visibles', async (t) => {
+  // Safari ne réduit pas la page quand le clavier s'ouvre : seule la zone visible (visualViewport) rétrécit.
+  await t.p.addInitScript(() => { const v = Object.assign(new EventTarget(), { height: innerHeight, width: innerWidth, offsetTop: 0, scale: 1 }); Object.defineProperty(window, 'visualViewport', { value: v, configurable: true }); window.clavier = (h) => { v.height = innerHeight - h; v.dispatchEvent(new Event('resize')); }; });
+  await t.aller('uno'); await t.toucher('.qui'); await t.p.evaluate(() => window.clavier(336));
+  for (const n of ['Camille', 'Hugo', 'Inès', 'Léo', 'Zoé', 'Tom', 'Anne', 'Marc', 'Ana', 'Bob']) {
+    await t.p.keyboard.type(n); await t.p.keyboard.press('Enter');
+    await t.p.waitForFunction((n) => { const r = (s) => [...document.querySelectorAll(s)].at(-1)?.getBoundingClientRect(), li = [...document.querySelectorAll('.table li')].at(-1), c = r('.ajout input'), m = r('.mot'), d = r('dialog'); return li?.querySelector('input').value === n && c.top >= d.top && m.top >= c.bottom && li.getBoundingClientRect().top >= m.bottom - 1 && li.getBoundingClientRect().bottom <= 328; }, n).catch(() => assert.fail(`${n} est caché par le clavier ou par le champ`));
+  }
+  await t.p.evaluate(() => window.clavier(0)); await t.toucher('.ok'); assert.equal((await t.sauvegarde()).table.length, 10); assert.equal((await t.prenoms()).at(-1), '+3', 'au-delà de 8, l’écran de lancement résume');
+});
+
 test('Avec les animations : ouverture du monde et panneaux', async (t) => {
   await t.aller(); for (const jeu of ['skull', 'uno', 'six', 'flip', 'veng']) { await t.ouvrir(jeu); await t.toucher('.qui'); await t.toucher('.ok'); await t.toucher(t.bouton('Retour')); await t.p.waitForSelector('.portes'); }
 }, { anime: true });
