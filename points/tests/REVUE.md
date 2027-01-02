@@ -21,15 +21,19 @@ Les tests et cette méthode ne sont que sur la branche
 `claude/magical-pascal-b1jas7` de `pitghi/pitghi.github.io` : tout ce qui est
 sur `main` est servi au public.
 
+La tâche planifiée clone elle-même les deux dépôts. S'ils ne sont pas là, c'est
+qu'ils manquent dans ses réglages : le dire à Paul et s'arrêter, car rien ne
+pourrait être enregistré. Depuis le clone du site :
+
 ```
-git clone https://github.com/pitghi/pitghi.github.io && cd pitghi.github.io
-git checkout claude/magical-pascal-b1jas7
-git fetch origin main && git merge --no-edit origin/main
+git rev-parse --is-shallow-repository        # « true » : git fetch --unshallow origin main, avant toute fusion
+git fetch origin main claude/magical-pascal-b1jas7:refs/remotes/origin/claude/magical-pascal-b1jas7
+git checkout -B claude/magical-pascal-b1jas7 origin/claude/magical-pascal-b1jas7
+git merge --no-edit origin/main
 ```
 
-L'historique complet ne pèse que 2 Mo. Un clone fait avec `--depth` se complète
-d'abord : `git fetch --unshallow origin main`. Rien à installer ni à construire :
-Node, Playwright et Chromium sont là.
+L'historique complet ne pèse que 2 Mo. Rien à installer ni à construire : Node,
+Playwright et Chromium sont là.
 
 Lire `SITUATIONS.md` en entier, puis les dernières entrées sur le compteur de
 points dans `JOURNAL.md` du dépôt `pitghi/Gabin` : elles disent ce que Paul a

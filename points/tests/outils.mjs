@@ -210,6 +210,7 @@ export const hasard = (graine) => { let a = graine; const f = () => { a = (a + 0
 export async function jouerTout(tests, longs) {
   tests.sort((a, b) => longs.test(b.nom) - longs.test(a.nom));
   const filtre = process.argv[2] && new RegExp(process.argv[2], 'i'), file = tests.filter((x) => !filtre || filtre.test(x.nom)), total = file.length, debut = Date.now();
+  if (!total) { console.log(`Aucun scénario pour « ${process.argv[2]} ».`); process.exit(2); }
   const { base, fermer } = process.env.SITE ? { base: process.env.SITE, fermer: () => {} } : await servir(), nav = await chromium.launch(); let rates = 0, touches = 0;
   await Promise.all(Array.from({ length: Math.max(6, availableParallelism() * 2) }, async () => {
     for (let x; (x = file.shift());) {

@@ -13,6 +13,8 @@ export -f un; export SITE; export Q=$(date +%s) T=$(mktemp -d)
 L=$( { git ls-tree -r --name-only origin/main points | sed -E 's#^(points/)index\.html$#\1index.html \1#; /index\.html /!s#^(.*)$#\1 \1#'
   printf '%s\n' 'index.html ./' 'ouvrir/index.html ouvrir/' 'ravito/plan/index.html ravito/plan/' '.well-known/apple-app-site-association .well-known/apple-app-site-association'
   } | xargs -P 8 -L 1 bash -c 'un "$1" "${2:-}"' _ )
-rm -rf "$T"; echo "$L" | grep ÉCART; echo "$(echo "$L" | grep -c '^ok points/') fichiers du compteur et $(echo "$L" | grep -vc '^ok points/\|ÉCART') pages du reste du site, identiques à main, $VERSION"
+rm -rf "$T"; echo "$L" | grep ÉCART; ATTENDUS=$(git ls-tree -r --name-only origin/main points | wc -l); BONS=$(echo "$L" | grep -c '^ok points/')
+[ "$BONS" -gt 0 ] && [ "$BONS" = "$ATTENDUS" ] || { echo "ÉCART : $BONS fichiers du compteur vérifiés sur $ATTENDUS"; exit 1; }
+echo "$BONS fichiers du compteur et $(echo "$L" | grep -vc '^ok points/\|ÉCART') pages du reste du site, identiques à main, $VERSION"
 TESTS=$(curl -s -m 20 -o /dev/null -w '%{http_code}' "$SITE/points/tests/outils.mjs?v=$Q"); [ "$TESTS" = 404 ] && echo "tests introuvables sur le site : bien" || echo "ÉCART : les tests sont publics ($TESTS)"
 ! echo "$L" | grep -q ÉCART && [ "$TESTS" = 404 ]
