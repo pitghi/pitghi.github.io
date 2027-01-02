@@ -192,7 +192,7 @@ const nains = (r) => [
   { titre: 'Le but', corps: [`Chaque donne a sa quête, qui dit ce qui rapporte et ce qui coûte. Après ${r.cible > 1 ? `${r.cible} donnes` : 'la donne'}, le plus gros total gagne, même s’il est négatif.`] },
   { titre: 'La mise en place', corps: [{ n: [
     'Sépare les 39 cartes de base et les 14 cartes spéciales, puis mélange les deux paquets.',
-    `Prends ${r.cible > 1 ? `${r.cible} quêtes` : 'une quête'} au hasard parmi les 20. Pour une première partie, laisse de côté les tuiles marquées d’une étoile : ce sont les plus complexes.`,
+    `Prends ${r.cible > 1 ? `${r.cible} quêtes` : 'une quête'} au hasard parmi les 20. Pour une première partie, laisse de côté les tuiles marquées d’une étoile : ce sont les plus complexes.`,
     'À 3 joueurs, laisse le 2 Nain dans la boîte.',
   ] }] },
   { titre: 'Une donne', corps: [{ n: [

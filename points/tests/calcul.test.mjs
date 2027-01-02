@@ -1,6 +1,7 @@
 // node --test points/tests/calcul.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
 import * as M from '../moteur.js';
 import * as P from '../partie.js';
 
@@ -542,4 +543,9 @@ test('Recoupement : 20 000 manches de Skyjo et du Roi des Nains, 3 000 parties d
     // tout annuler ramène au premier lancer, sans rien laisser
     if (k % 50 === 0) { for (let n = 0; n < garde; n++) P.annulerLancer(p); assert.deepEqual([scores(p), P.lanceur(p).id, p.manches.length], [Array(nb).fill(0), 'a', 0]); }
   }
+});
+
+test('La page annonce chaque module, pour que la première ouverture ne les charge pas en cascade', () => {
+  const D = new URL('..', import.meta.url), dits = [...readFileSync(new URL('index.html', D), 'utf8').matchAll(/rel="modulepreload" href="([^"]+)"/g)].map((m) => m[1]).sort();
+  assert.deepEqual(dits, readdirSync(D).filter((f) => f.endsWith('.js') && f !== 'app.js' && f !== 'sw.js').sort());
 });

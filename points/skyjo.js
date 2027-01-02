@@ -28,7 +28,7 @@ export function Skyjo({ p, b, j, s, r, c }) {
       <p class="rappel"><span role="status">${double ? `${g.nom} double : ${somme(g.id)} devient ${2 * somme(g.id)}` : `${g.nom} a fini en premier`}</span><button class="lien" onClick=${() => maj(() => { b.choix = true; })}>Changer</button></p>
       <div class="bilan">
         ${!total && html`<div class="grille-12" aria-hidden="true">${suite(12).map((i) => (s.c[i] ? html`<span key=${i} class="posee" style=${style(s.c[i])}>${face(s.c[i])}</span>` : html`<span key=${i}></span>`))}</div>`}
-        <div class="mots"><div role="status"><strong>${double && j.id === g.id ? 'Doublé !' : total ? 'Ta somme' : rien ? 'Plus une carte' : compte(s.c.length, 'carte')}</strong><span>${double && j.id === g.id ? `${somme(j.id)} × 2` : total ? (j.id === g.id ? 'sans la doubler' : 'de tes cartes visibles') : ''}</span></div>
+        <div class="mots"><div role="status"><strong>${double && j.id === g.id ? 'Doublé !' : total ? 'Ta somme' : rien ? 'Plus une carte' : compte(s.c.length, 'carte')}</strong><span>${double && j.id === g.id ? `${somme(j.id)} × 2` : total ? (j.id === g.id ? 'sans la doubler' : 'de tes cartes visibles') : ''}</span></div>
           ${!total && (s.c.length || rien ? html`<button class="lien" onClick=${() => poser(s.c.slice(0, -1))}>Annuler${!rien && html`<span class="lu"> la dernière carte</span>`}</button>` : html`<button class="lien" onClick=${() => maj(() => { s.force = 0; })}>Plus une seule</button>`)}</div>
         <output class=${'total' + (String(x.total).length > 2 ? ' long' : '')}>${vide ? '·' : nb(x.total * (double && j.id === g.id ? 2 : 1))}</output>
       </div>

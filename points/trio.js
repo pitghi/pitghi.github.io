@@ -30,7 +30,7 @@ export function Trio({ p, b, r, c }) {
     <footer class="pied"><p class="annonce" role="status">${v ? gagne(v) : r.mode === 'picante' ? 'Deux trios liés, ou le trio de 7.' : 'Trois trios, ou le trio de 7.'}</p>${pied}</footer>`;
   return html`<h1>À qui le trio ?</h1><div class="plan">${facons}
       <ul class=${'equipes' + (l.length > 4 ? ' serrees' : '')}>${l.map((q) => { const t = M.triosDe(q, b); return html`<li key=${q[0].id} class=${q === actif ? 'actif' : ''}>
-        <button aria-pressed=${q === actif} onClick=${() => maj(() => { b.actif = q[0].id; })}><b>${nomDe(q)}</b><span>${gagnante(q) ? 'C’est gagné !' : indice(t, r, pris, l.length > 4)}</span></button>
+        <button aria-pressed=${q === actif} onClick=${() => maj(() => { b.actif = q[0].id; })}><b>${nomDe(q)}</b><span>${gagnante(q) ? 'C’est gagné !' : indice(t, r, pris, l.length > 4)}</span></button>
         ${t.map((n) => html`<button key=${n} class="trio-gagne" style=${teinteTrio(n)} aria-label=${`Enlever le trio de ${n}`} onClick=${() => enlever(q, n)}>${n}</button>`)}</li>`; })}</ul></div>
     <footer class="pied"><p class="annonce" role="status">${v ? gagne(v) : `Trio pour ${nomDe(actif)} :`}</p>
       <div class="douze" role="group" aria-label=${`Numéro du trio de ${nomDe(actif)}`}>${M.NUMEROS_TRIO.map((n) => html`<button key=${n} style=${teinteTrio(n)} disabled=${!!v || pris.includes(n)} onClick=${() => ajouter(n)}>${n}</button>`)}</div>${pied}</footer>`;

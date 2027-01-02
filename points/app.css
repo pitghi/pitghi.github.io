@@ -168,6 +168,7 @@ h1:focus,h2:focus{outline:0}
 .mots [role=status]>span{display:block}
 .total{flex:none;max-width:62%;font-family:var(--titre);font-weight:400;font-size:clamp(60px,11.4dvh,104px);line-height:.95;color:var(--accent)}
 .total.long{font-size:clamp(46px,8dvh,72px)}
+button.total{min-width:48px;text-align:right}
 .supprimer{align-self:center;position:relative;z-index:1;margin:10px 0 14px}
 .manche h2{margin:clamp(6px,1.2dvh,12px) 0 6px;font-size:17px;line-height:1.2;font-weight:800}
 
@@ -344,7 +345,7 @@ h1:focus,h2:focus{outline:0}
 .equipes li>button:first-child{flex:1;min-width:0;align-self:stretch;padding:6px 4px 6px 16px;text-align:left;line-height:1.2}
 .equipes b{display:block;font-size:20px;font-weight:700;overflow-wrap:anywhere}.equipes span{font-size:16px;font-weight:500}
 .equipes .actif{background:#FFF3DC;color:#3A0A33}
-.equipes.serrees li{min-height:44px;margin-bottom:5px}.equipes.serrees li>button:first-child{display:flex;align-items:center;gap:10px;padding-block:0}.equipes.serrees b{flex:none;max-width:60%;font-size:17px;line-height:1.05}.equipes.serrees span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}.serrees .trio-gagne{width:30px;height:34px;font-size:15px}
+.equipes.serrees li{min-height:44px;margin-bottom:5px}.equipes.serrees li>button:first-child{display:flex;align-items:center;gap:10px;padding-block:0}.equipes.serrees b{flex:none;max-width:60%;font-size:17px;line-height:1.05}.equipes.serrees span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}.serrees .trio-gagne{position:relative;width:30px;height:34px;font-size:15px}.serrees .trio-gagne::after{content:"";position:absolute;inset:-5px -3px}
 .trio-gagne{flex:none;width:36px;height:46px;border-radius:8px;background:var(--c);color:var(--e);box-shadow:0 0 0 3px #fff;font-family:var(--titre);font-size:18px;line-height:1}
 .douze{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-bottom:12px}
 .douze button{height:clamp(46px,8dvh,62px);border-radius:10px;background:var(--c);color:var(--e);font-family:var(--titre);font-size:24px;line-height:1}
@@ -352,7 +353,7 @@ h1:focus,h2:focus{outline:0}
 
 /* Mölkky : les quilles sont rangées comme sur l'herbe */
 .manche.molkky .bande{padding-bottom:10px}
-.manche.molkky .bande button:disabled{opacity:.55}.bande .sorti{text-decoration:line-through}.bande i{margin-left:5px;font-style:normal;font-weight:800;letter-spacing:1px;color:#A8321F}.bande .actif i{color:#FFB3A3}
+.manche.molkky .bande button:disabled{opacity:.55}.bande .sorti{text-decoration:line-through}.bande i{margin-left:5px;font-style:normal;font-weight:800;letter-spacing:1px;color:#8A2113}.bande .actif i{color:#FFB3A3}
 .manche.molkky .plan{display:flex;flex-direction:column;background:linear-gradient(#7FC241,#5DA832)}
 .manche.molkky .plan::before{content:"";flex:none;height:clamp(20px,4.4dvh,44px);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 40' preserveAspectRatio='none'%3E%3Cpath d='M0 40L14 8L28 40L40 18L52 40L68 2L84 40L96 14L108 40L120 22V40Z' fill='%232F7D5F'/%3E%3Cpath d='M0 34H120V40H0Z' fill='%234FA9CF'/%3E%3C/svg%3E") 0 100%/120px 100% repeat-x #BFE5F2}
 .viseur{flex:none;display:flex;align-items:center;gap:12px;min-height:clamp(70px,12dvh,104px);padding:8px 24px 0}.viseur>div{flex:1;min-width:0}
@@ -462,7 +463,7 @@ h1:focus,h2:focus{outline:0}
 .planche{width:100%;height:14px;border-radius:7px;background:#CF9F5C;overflow:hidden}.planche span{display:block;height:100%;border-radius:7px;background:#A8321F}
 .fini .podium{position:relative;flex:none;height:clamp(210px,38dvh,360px);overflow:hidden;color:var(--bas-encre)}
 .podium>svg{position:absolute;inset:0;width:100%;height:100%}.fini .podium:has(>.large){overflow:visible}.podium>.large{top:-170px;height:calc(100% + 170px)}
-.gagnee{display:inline-block;vertical-align:middle}.skyjo .manches th button{background:#DCE8FC}.trio .manches th button{background:#F7DDB2}
+.gagnee{display:inline-block;vertical-align:middle}.skyjo .manches th button{background:#DCE8FC}.trio .manches th button{background:#F7DDB2}.nains .manches th button{background:#E6D3B1}
 .classement.skyjo.fini h1,.classement.nains.fini h1,.classement.trio.fini h1,.classement.molkky.fini h1{position:relative;z-index:1;margin-bottom:8px;text-align:center}
 .grande{position:absolute;left:50%;top:6%;height:80%;aspect-ratio:100/140;display:grid;place-items:center;transform:translateX(-50%) rotate(-5deg);border:8px solid #fff;border-radius:22px;background:linear-gradient(163deg,#ffffff2e 0 42%,transparent 42%) var(--c);color:var(--e);box-shadow:0 8px 0 #10204F59}
 .grande b{font-family:var(--titre);font-weight:400;font-size:clamp(64px,13dvh,112px);line-height:1}
@@ -481,6 +482,7 @@ h1:focus,h2:focus{outline:0}
 .manches tbody tr{cursor:pointer}
 .manches tbody th{width:44px;padding:0}.manches th button{width:40px;height:40px;border-radius:min(var(--rayon),12px);background:var(--pilule);font-weight:800}
 .flip .manches th button{background:#26193F1f}
+.ecran.nains{font-variant-numeric:lining-nums}.nains .manches table{font-variant-numeric:lining-nums tabular-nums}
 .dessous>.lien{display:block;margin:18px auto 0}
 .classement .pied{display:grid;gap:10px}
 .classement.uno .creux{background:#fff;border-color:#fff;color:#141414}.classement.six .creux{background:#fff;border-color:#fff;color:#2A1247}

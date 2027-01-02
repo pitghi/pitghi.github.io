@@ -1,7 +1,7 @@
 {
   "name": "Compteur de points",
   "short_name": "Points",
-  "description": "Comptez les points de vos jeux de cartes.",
+  "description": "Compte les points de tes jeux de société.",
   "lang": "fr",
   "id": "/points/",
   "start_url": "/points/",
