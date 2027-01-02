@@ -137,19 +137,38 @@ function dessiner() {
 history.scrollRestoration = 'manual';
 document.addEventListener('touchstart', () => {}, { passive: true }); // sans lui, Safari sur iPhone ne montre pas qu'une touche s'enfonce
 brancher(dessiner);
-surChangement(() => { dessiner(); scrollTo(0, 0); });
+let passer = () => {}; // une nouvelle version attend peut-être : changer d'écran est le bon moment pour l'appliquer
+surChangement(() => { dessiner(); scrollTo(0, 0); passer(); });
 dessiner();
+try { scrollTo(0, +sessionStorage.getItem('gabin.points.y')); sessionStorage.removeItem('gabin.points.y'); } catch { /* en haut */ }
 
 // Les polices des univers arrivent pendant qu'on choisit son jeu.
 for (const f of ['700 1em "Alegreya Sans"', '800 1em "Alegreya Sans"', '500 1em "Alegreya Sans"', '700 1em Rubik', '800 1em Nunito', '700 1em Figtree', '1em "Titan One"', '1em Piedra', '1em Chango', '1em "Alfa Slab One"']) document.fonts.load(f).catch(() => {});
 
-// Hors connexion : tout est gardé après la première visite. Une nouvelle version s'applique dès que rien n'est ouvert.
+// Hors connexion : tout est gardé après la première visite. Sur un téléphone, un onglet reste ouvert des heures : on cherche donc une
+// nouvelle version au chargement, mais aussi en revenant sur l'onglet, puis toutes les cinq minutes.
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
-  const dejaLa = !!navigator.serviceWorker.controller;
-  navigator.serviceWorker.register('sw.js').catch(() => {});
-  navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (!dejaLa) return;
-    const relancer = () => (document.querySelector('dialog[open]') || document.activeElement?.matches('input') ? setTimeout(relancer, 1500) : location.reload());
-    relancer();
-  });
+  const sw = navigator.serviceWorker;
+  let premiere = !sw.controller, prete = false, cherche = Date.now(), touche = 0;
+  // Chaque toucher est déjà gardé, donc relancer la page ne perd rien. Deux exceptions : un panneau ouvert, et un nombre qu'on est
+  // en train de taper sur un pavé. Là, on attend le prochain changement d'écran.
+  const relancer = () => {
+    if (!prete || document.hidden || document.querySelector('dialog[open]') || document.activeElement?.matches('input')) return;
+    prete = false;
+    try { sessionStorage.setItem('gabin.points.y', scrollY); } catch { /* on repart du haut */ }
+    location.reload();
+  };
+  const guetter = () => {
+    if (!prete) return;
+    if (!document.querySelector('.plan .pave') && performance.now() - touche > 3000) relancer();
+    setTimeout(guetter, 1000);
+  };
+  passer = relancer;
+  addEventListener('pointerdown', () => { touche = performance.now(); }, { capture: true, passive: true });
+  sw.addEventListener('controllerchange', () => { if (premiere) premiere = false; else { prete = true; guetter(); } });
+  sw.register('sw.js').then((r) => {
+    const chercher = (delai) => { if (!document.hidden && Date.now() - cherche > delai) { cherche = Date.now(); r.update().catch(() => {}); } };
+    document.addEventListener('visibilitychange', () => chercher(5000));
+    setInterval(() => chercher(0), 300000);
+  }).catch(() => {});
 }
